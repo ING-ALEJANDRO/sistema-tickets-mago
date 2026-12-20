@@ -31,7 +31,7 @@ jobs:
 
       - name: Instalar dependencias con pnpm
         run: |
-          pnpm install --frozen-lockfile
+          pnpm install --frozen-lockfile --prod --config.node-linker=hoisted
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
