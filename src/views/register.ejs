@@ -1,0 +1,38 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="main-content">
+    <div class="container">
+        <div class="auth-wrapper card">
+            <h1 class="page-title mb-1">Crear cuenta</h1>
+            <p class="page-subtitle mb-2">Registra una cuenta de cliente para comprar boletos.</p>
+
+            <div id="register-alert" class="alert mb-1" hidden></div>
+
+            <form id="form-register" class="form-grid">
+                <div class="field">
+                    <label for="reg-nombre">Nombre completo</label>
+                    <input id="reg-nombre" name="nombreCompleto" type="text" class="input" minlength="3" maxlength="120" required>
+                </div>
+                <div class="field">
+                    <label for="reg-correo">Correo electronico</label>
+                    <input id="reg-correo" name="correo" type="email" class="input" maxlength="120" required autocomplete="email">
+                </div>
+                <div class="field">
+                    <label for="reg-telefono">Telefono (opcional)</label>
+                    <input id="reg-telefono" name="telefono" type="tel" class="input" maxlength="20">
+                </div>
+                <div class="field">
+                    <label for="reg-password">Contrasena (min. 6 caracteres)</label>
+                    <input id="reg-password" name="password" type="password" class="input" minlength="6" maxlength="72" required autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Registrarme</button>
+            </form>
+
+            <p class="small muted mt-2">¿Ya tienes cuenta? <a href="/login">Inicia sesion</a>.</p>
+        </div>
+    </div>
+</main>
+
+<script src="/js/auth.js" defer></script>
+<%- include('partials/footer') %>

@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="main-content">
+    <div class="container">
+        <div class="auth-wrapper card">
+            <h1 class="page-title mb-1">Iniciar sesion</h1>
+            <p class="page-subtitle mb-2">Accede con tu correo y contrasena registrados.</p>
+
+            <div id="login-alert" class="alert mb-1" hidden></div>
+
+            <form id="form-login" class="form-grid" data-next="<%= nextUrl %>">
+                <div class="field">
+                    <label for="login-correo">Correo electronico</label>
+                    <input id="login-correo" name="correo" type="email" class="input" required autocomplete="email">
+                </div>
+                <div class="field">
+                    <label for="login-password">Contrasena</label>
+                    <input id="login-password" name="password" type="password" class="input" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+            </form>
+
+            <p class="small muted mt-2">¿No tienes cuenta? <a href="/register">Registrate aqui</a>.</p>
+        </div>
+    </div>
+</main>
+
+<script src="/js/auth.js" defer></script>
+<%- include('partials/footer') %>

@@ -1,0 +1,377 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="main-content">
+    <div id="admin-root" class="container" data-is-admin="<%= esAdmin ? 'true' : 'false' %>">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Panel de Administracion</h1>
+                <p class="page-subtitle">
+                    <%= esAdmin ? 'Reportes, auditoria, sincronizacion y gestion de catalogo.' : 'Consultas de reportes, auditoria y sincronizacion (solo lectura).' %>
+                </p>
+            </div>
+            <span class="badge badge-neutral">Rol: <%= user.rol %></span>
+        </div>
+
+        <div id="admin-alert" class="alert mb-2" hidden></div>
+
+        <div class="tabs">
+            <button type="button" class="tab-btn is-active" data-tab="reportes">Reportes</button>
+            <button type="button" class="tab-btn" data-tab="auditoria">Auditoria de Precios</button>
+            <button type="button" class="tab-btn" data-tab="sync">Cola de Sincronizacion</button>
+            <button type="button" class="tab-btn" data-tab="usuarios">Usuarios</button>
+            <% if (esAdmin) { %>
+                <button type="button" class="tab-btn" data-tab="catalogo">Catalogo y Cancelaciones</button>
+            <% } %>
+        </div>
+
+        <!-- TAB: REPORTES -->
+        <section id="tab-reportes" class="tab-panel stack">
+            <div class="card">
+                <h2 class="section-title">Ocupacion e ingresos por evento</h2>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Evento</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Recinto</th>
+                                <th class="text-right">Creados</th>
+                                <th class="text-right">Vend / Disp / Bloq</th>
+                                <th class="text-right">Ocupacion</th>
+                                <th class="text-right">Ingresos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-ocupacion"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">Resumen por metodo de pago</h2>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Metodo</th>
+                                <th class="text-right">Comision</th>
+                                <th class="text-right">Pagadas</th>
+                                <th class="text-right">Subtotales</th>
+                                <th class="text-right">Cargos servicio</th>
+                                <th class="text-right">Total pagado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-metodos"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">Detalle de reservaciones</h2>
+                <form id="form-filtro-rep" class="toolbar">
+                    <div class="field">
+                        <label for="rep-filtro-evento">Evento</label>
+                        <select id="rep-filtro-evento" class="select"></select>
+                    </div>
+                    <div class="field">
+                        <label for="rep-filtro-estado">Estado</label>
+                        <select id="rep-filtro-estado" class="select">
+                            <option value="">Todos</option>
+                            <option value="PAGADA">PAGADA</option>
+                            <option value="CANCELADA">CANCELADA</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="rep-filtro-desde">Desde</label>
+                        <input id="rep-filtro-desde" type="date" class="input">
+                    </div>
+                    <div class="field">
+                        <label for="rep-filtro-hasta">Hasta</label>
+                        <input id="rep-filtro-hasta" type="date" class="input">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Filtrar</button>
+                </form>
+
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Folio</th>
+                                <th>Cliente</th>
+                                <th>Evento</th>
+                                <th>Zona / Asiento</th>
+                                <th>Metodo</th>
+                                <th class="text-right">Total</th>
+                                <th>Estado</th>
+                                <th>Fecha (CDMX)</th>
+                                <% if (esAdmin) { %><th>Accion</th><% } %>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-reservaciones"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: AUDITORIA -->
+        <section id="tab-auditoria" class="tab-panel card" hidden>
+            <h2 class="section-title">Historial de cambios de precio</h2>
+            <div class="toolbar">
+                <div class="field">
+                    <label for="aud-filtro-evento">Evento</label>
+                    <select id="aud-filtro-evento" class="select"></select>
+                </div>
+                <button id="btn-refresh-aud" type="button" class="btn btn-primary">Consultar</button>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Fecha (CDMX)</th>
+                            <th>Evento</th>
+                            <th>Zona</th>
+                            <th class="text-right">Precio anterior</th>
+                            <th class="text-right">Precio nuevo</th>
+                            <th>Usuario BD</th>
+                            <th>Usuario App</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-auditoria"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB: SYNC -->
+        <section id="tab-sync" class="tab-panel card" hidden>
+            <h2 class="section-title">Cola de sincronizacion (outbox)</h2>
+            <div class="toolbar">
+                <div class="field">
+                    <label for="sync-origen">Cola origen</label>
+                    <select id="sync-origen" class="select">
+                        <option value="mysql">MySQL → PostgreSQL</option>
+                        <option value="postgres">PostgreSQL → MySQL (failover)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="sync-estado">Estado</label>
+                    <select id="sync-estado" class="select">
+                        <option value="">Todos</option>
+                        <option value="PENDIENTE">PENDIENTE</option>
+                        <option value="SINCRONIZADO">SINCRONIZADO</option>
+                        <option value="ERROR">ERROR</option>
+                        <option value="CONFLICTO">CONFLICTO</option>
+                    </select>
+                </div>
+                <button id="btn-refresh-sync" type="button" class="btn btn-primary">Actualizar</button>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Entidad</th>
+                            <th>ID Ref.</th>
+                            <th>Estado</th>
+                            <th class="text-right">Intentos</th>
+                            <th>Creado (CDMX)</th>
+                            <th>Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-sync"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB: USUARIOS -->
+        <section id="tab-usuarios" class="tab-panel card" hidden>
+            <h2 class="section-title">Cuentas registradas</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <% if (esAdmin) { %><th>Accion</th><% } %>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-usuarios"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <% if (esAdmin) { %>
+        <!-- TAB: CATALOGO Y CANCELACIONES -->
+        <section id="tab-catalogo" class="tab-panel stack" hidden>
+            <div class="card">
+                <h2 class="section-title">Cancelar reservacion por folio</h2>
+                <p class="small muted mb-1">Disponible tanto en MySQL normal como en respaldo PostgreSQL.</p>
+                <div id="cancel-alert" class="alert mb-1" hidden></div>
+                <form id="form-cancelar" class="form-grid-3">
+                    <div class="field">
+                        <label for="cancel-folio">Folio</label>
+                        <input id="cancel-folio" class="input mono" placeholder="BOL-20261218-XXXXXXXX" required>
+                    </div>
+                    <div class="field">
+                        <label for="cancel-motivo">Motivo (min. 5 caracteres)</label>
+                        <input id="cancel-motivo" class="input" minlength="5" maxlength="500" required>
+                    </div>
+                    <div class="field">
+                        <label>&nbsp;</label>
+                        <button type="submit" class="btn btn-danger">Cancelar y reembolsar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="admin-forms-grid">
+                <div class="card">
+                    <h2 class="section-title">Recintos</h2>
+                    <div id="recinto-alert" class="alert mb-1" hidden></div>
+                    <div class="field mb-1">
+                        <label for="recinto-select-id">Accion</label>
+                        <select id="recinto-select-id" class="select"></select>
+                    </div>
+                    <form id="form-recinto" class="form-grid">
+                        <div class="field">
+                            <label>Nombre</label>
+                            <input name="nombre" class="input" required>
+                        </div>
+                        <div class="field">
+                            <label>Direccion</label>
+                            <input name="direccion" class="input" required>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="field">
+                                <label>Ciudad</label>
+                                <input name="ciudad" class="input" required>
+                            </div>
+                            <div class="field">
+                                <label>Capacidad total</label>
+                                <input name="capacidadTotal" type="number" min="1" class="input" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Guardar recinto</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Eventos</h2>
+                    <div id="evento-alert" class="alert mb-1" hidden></div>
+                    <div class="field mb-1">
+                        <label for="evento-select-id">Accion</label>
+                        <select id="evento-select-id" class="select"></select>
+                    </div>
+                    <form id="form-evento" class="form-grid">
+                        <div class="field">
+                            <label>Recinto</label>
+                            <select id="evento-id-recinto" name="idRecinto" class="select" required></select>
+                        </div>
+                        <div class="field">
+                            <label>Titulo</label>
+                            <input name="titulo" class="input" required>
+                        </div>
+                        <div class="field">
+                            <label>Descripcion</label>
+                            <textarea name="descripcion" class="textarea"></textarea>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="field">
+                                <label>Categoria</label>
+                                <input name="categoria" class="input" required>
+                            </div>
+                            <div class="field">
+                                <label>Estado</label>
+                                <select name="estado" class="select">
+                                    <option value="PROGRAMADO">PROGRAMADO</option>
+                                    <option value="ACTIVO">ACTIVO</option>
+                                    <option value="CANCELADO">CANCELADO</option>
+                                    <option value="FINALIZADO">FINALIZADO</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="field">
+                                <label>Fecha</label>
+                                <input name="fechaEvento" type="date" class="input" required>
+                            </div>
+                            <div class="field">
+                                <label>Hora inicio</label>
+                                <input name="horaInicio" type="time" class="input" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Guardar evento</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Crear zona con asientos</h2>
+                    <div id="zona-crear-alert" class="alert mb-1" hidden></div>
+                    <form id="form-zona-crear" class="form-grid">
+                        <div class="field">
+                            <label>Evento</label>
+                            <select id="zona-id-evento" name="idEvento" class="select" required></select>
+                        </div>
+                        <div class="field">
+                            <label>Nombre de zona</label>
+                            <input name="nombreZona" class="input" required>
+                        </div>
+                        <div class="form-grid-3">
+                            <div class="field">
+                                <label>Precio base</label>
+                                <input name="precioBase" type="number" step="0.01" min="0.01" class="input" required>
+                            </div>
+                            <div class="field">
+                                <label>Fila</label>
+                                <input name="fila" class="input" maxlength="5" placeholder="A" required>
+                            </div>
+                            <div class="field">
+                                <label>Asientos</label>
+                                <input name="cantidadAsientos" type="number" min="1" max="200" class="input" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Crear zona y asientos</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2 class="section-title">Editar zona (precio / capacidad)</h2>
+                    <div id="zona-editar-alert" class="alert mb-1" hidden></div>
+                    <div class="form-grid mb-1">
+                        <div class="field">
+                            <label for="zona-edit-evento">Evento</label>
+                            <select id="zona-edit-evento" class="select"></select>
+                        </div>
+                        <div class="field">
+                            <label for="zona-edit-id">Zona</label>
+                            <select id="zona-edit-id" class="select"></select>
+                        </div>
+                    </div>
+                    <form id="form-zona-editar" class="form-grid">
+                        <div class="field">
+                            <label>Nombre de zona</label>
+                            <input name="nombreZona" class="input" required>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="field">
+                                <label>Precio base</label>
+                                <input name="precioBase" type="number" step="0.01" min="0.01" class="input" required>
+                            </div>
+                            <div class="field">
+                                <label>Capacidad</label>
+                                <input name="capacidadZona" type="number" min="1" class="input" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Actualizar zona</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+        <% } %>
+    </div>
+</main>
+
+<script src="/js/admin.js" defer></script>
+<%- include('partials/footer') %>

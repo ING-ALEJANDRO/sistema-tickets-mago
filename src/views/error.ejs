@@ -1,0 +1,15 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="main-content">
+    <div class="container">
+        <div class="auth-wrapper card">
+            <span class="badge badge-err mb-1"><%= code %></span>
+            <h1 class="page-title mb-1">Error <%= statusCode %></h1>
+            <p class="muted mb-2"><%= message %></p>
+            <a class="btn btn-primary" href="/">Volver a la cartelera</a>
+        </div>
+    </div>
+</main>
+
+<%- include('partials/footer') %>

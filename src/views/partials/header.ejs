@@ -1,0 +1,39 @@
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="/">Sistema de Boletaje</a>
+        <nav class="header-nav">
+            <a class="nav-link <%= currentPath === '/' ? 'is-active' : '' %>" href="/">Cartelera</a>
+            <% if (user) { %>
+                <% if (user.rol === 'CLIENTE') { %>
+                    <a class="nav-link <%= currentPath === '/mis-boletos' ? 'is-active' : '' %>" href="/mis-boletos">Mis Boletos</a>
+                <% } %>
+                <% if (user.rol === 'ADMIN' || user.rol === 'AUDITOR') { %>
+                    <a class="nav-link <%= currentPath === '/admin' ? 'is-active' : '' %>" href="/admin">Panel Admin</a>
+                <% } %>
+            <% } %>
+            <span
+                id="db-status-bar"
+                class="db-pill"
+                data-state="<%= failoverStatus.state %>"
+                data-engine="<%= failoverStatus.activeEngine %>"
+            >BD: <%= failoverStatus.activeEngine %> (<%= failoverStatus.state %>)</span>
+            <% if (user) { %>
+                <span class="user-chip"><%= user.nombreCompleto %> (<%= user.rol %>)</span>
+                <button id="btn-logout" class="btn btn-ghost-light" type="button">Salir</button>
+            <% } else { %>
+                <a class="nav-link <%= currentPath === '/login' ? 'is-active' : '' %>" href="/login">Iniciar sesion</a>
+                <a class="nav-link <%= currentPath === '/register' ? 'is-active' : '' %>" href="/register">Registrarse</a>
+            <% } %>
+        </nav>
+    </div>
+</header>
+
+<div id="failover-banner" class="failover-banner" <%= failoverStatus.state === 'NORMAL' ? 'hidden' : '' %>>
+    <div class="container" id="failover-banner-text">
+        <% if (failoverStatus.state === 'FAILOVER') { %>
+            Modo respaldo activo (PostgreSQL). Las consultas y compras siguen operando; los cambios de catalogo estan pausados temporalmente.
+        <% } else if (failoverStatus.state === 'RECUPERANDO') { %>
+            Reconciliando operaciones pendientes (<%= failoverStatus.pendingPgToMysql %>). Las escrituras se reanudaran en unos segundos.
+        <% } %>
+    </div>
+</div>

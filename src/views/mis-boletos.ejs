@@ -1,0 +1,78 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<%
+    const money = (n) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(n || 0));
+    const fmtDate = (ymd) => {
+        if (!ymd) return '-';
+        const p = String(ymd).slice(0, 10).split('-');
+        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ymd;
+    };
+%>
+
+<main class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Mis Boletos</h1>
+                <p class="page-subtitle">Historial de tus reservaciones y folios confirmados.</p>
+            </div>
+            <span class="badge badge-neutral">Motor de lectura: <%= dbEngine %></span>
+        </div>
+
+        <div class="alert mb-2">
+            Para solicitar una cancelacion o reembolso, comparte tu folio con administracion:
+            <strong><%= adminContact.email %></strong> · <strong><%= adminContact.phone %></strong>.
+        </div>
+
+        <% if (reservaciones.length === 0) { %>
+            <div class="card empty-state">
+                <p>Todavia no tienes boletos registrados.</p>
+                <a class="btn btn-primary mt-1" href="/">Explorar cartelera</a>
+            </div>
+        <% } else { %>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Folio</th>
+                            <th>Evento</th>
+                            <th>Fecha</th>
+                            <th>Zona / Asiento</th>
+                            <th>Metodo</th>
+                            <th class="text-right">Subtotal</th>
+                            <th class="text-right">Cargo</th>
+                            <th class="text-right">Total</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% for (const r of reservaciones) { %>
+                            <tr>
+                                <td class="mono"><%= r.folio %></td>
+                                <td>
+                                    <strong><%= r.evento %></strong>
+                                    <div class="small muted"><%= r.recinto %></div>
+                                </td>
+                                <td class="small"><%= fmtDate(r.fechaEvento) %> · <%= r.horaInicio.slice(0, 5) %></td>
+                                <td><%= r.zona %> · <strong><%= r.asiento %></strong></td>
+                                <td class="small"><%= r.metodoPago %></td>
+                                <td class="text-right"><%= money(r.subtotal) %></td>
+                                <td class="text-right"><%= money(r.cargoServicio) %></td>
+                                <td class="text-right"><strong><%= money(r.totalPagar) %></strong></td>
+                                <td>
+                                    <span class="badge <%= r.estado === 'PAGADA' ? 'badge-ok' : 'badge-err' %>"><%= r.estado %></span>
+                                    <% if (r.motivoCancelacion) { %>
+                                        <div class="small muted mt-1"><%= r.motivoCancelacion %></div>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </div>
+</main>
+
+<%- include('partials/footer') %>

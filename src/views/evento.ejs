@@ -1,0 +1,169 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<%
+    const money = (n) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(n || 0));
+    const fmtDate = (ymd) => {
+        if (!ymd) return '-';
+        const p = String(ymd).slice(0, 10).split('-');
+        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ymd;
+    };
+    const isCliente = user && user.rol === 'CLIENTE';
+    const isAdmin = user && user.rol === 'ADMIN';
+%>
+
+<main class="main-content">
+    <div
+        id="evento-root"
+        class="container"
+        data-evento-id="<%= evento.id %>"
+        data-user-role="<%= user ? user.rol : '' %>"
+    >
+        <p class="mb-1"><a href="/">← Volver a cartelera</a></p>
+
+        <div class="page-header">
+            <div>
+                <h1 class="page-title"><%= evento.titulo %></h1>
+                <p class="page-subtitle">
+                    <%= evento.recinto %> (<%= evento.ciudad %>) · <%= fmtDate(evento.fechaEvento) %> · <%= evento.horaInicio.slice(0, 5) %> hrs
+                </p>
+            </div>
+            <div class="selected-chips">
+                <span class="badge <%= evento.estado === 'ACTIVO' ? 'badge-ok' : 'badge-warn' %>"><%= evento.estado %></span>
+                <span class="badge badge-neutral">Motor: <%= dbEngine %></span>
+            </div>
+        </div>
+
+        <% if (evento.descripcion) { %>
+            <p class="muted mb-2"><%= evento.descripcion %></p>
+        <% } %>
+
+        <div class="seat-legend">
+            <span class="legend-item"><span class="legend-swatch swatch-available"></span> Disponible</span>
+            <span class="legend-item"><span class="legend-swatch swatch-selected"></span> Seleccionado</span>
+            <span class="legend-item"><span class="legend-swatch swatch-sold"></span> Vendido</span>
+            <span class="legend-item"><span class="legend-swatch swatch-blocked"></span> Bloqueado</span>
+        </div>
+
+        <div class="evento-layout">
+            <div class="stack">
+                <% if (evento.zonas.length === 0) { %>
+                    <div class="card empty-state">
+                        <p>Este evento todavia no tiene zonas ni asientos configurados.</p>
+                    </div>
+                <% } else { %>
+                    <% for (const zona of evento.zonas) { %>
+                        <%
+                            const filasMap = new Map();
+                            for (const asiento of zona.asientos) {
+                                if (!filasMap.has(asiento.fila)) filasMap.set(asiento.fila, []);
+                                filasMap.get(asiento.fila).push(asiento);
+                            }
+                        %>
+                        <section class="card zone-card">
+                            <div class="zone-header">
+                                <h2 class="zone-name"><%= zona.nombreZona %></h2>
+                                <div>
+                                    <span class="zone-price"><%= money(zona.precioBase) %></span>
+                                    <span class="muted small"> · <%= zona.asientosDisponibles %> de <%= zona.capacidadZona %> disp.</span>
+                                </div>
+                            </div>
+
+                            <% if (zona.asientos.length === 0) { %>
+                                <p class="muted small">Sin asientos cargados.</p>
+                            <% } else { %>
+                                <% for (const [fila, asientos] of filasMap.entries()) { %>
+                                    <div class="seat-row">
+                                        <span class="seat-row-label">Fila <%= fila %></span>
+                                        <div class="seat-grid">
+                                            <% for (const a of asientos) { %>
+                                                <%
+                                                    const disableSeat =
+                                                        (!isCliente && !isAdmin) ||
+                                                        a.estado === 'VENDIDO' ||
+                                                        (isCliente && a.estado !== 'DISPONIBLE');
+                                                %>
+                                                <button
+                                                    type="button"
+                                                    class="seat-btn"
+                                                    data-seat-id="<%= a.id %>"
+                                                    data-zona-id="<%= zona.id %>"
+                                                    data-zona-nombre="<%= zona.nombreZona %>"
+                                                    data-etiqueta="<%= a.etiqueta %>"
+                                                    data-precio="<%= zona.precioBase %>"
+                                                    data-estado="<%= a.estado %>"
+                                                    title="<%= a.estado %>"
+                                                    <%= disableSeat ? 'disabled' : '' %>
+                                                ><%= a.etiqueta %></button>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                <% } %>
+                            <% } %>
+                        </section>
+                    <% } %>
+                <% } %>
+            </div>
+
+            <aside class="card sidebar-sticky stack">
+                <% if (isCliente) { %>
+                    <h2 class="section-title">Resumen de compra</h2>
+                    <div>
+                        <p class="small muted mb-1">Asientos seleccionados (max. 10):</p>
+                        <div id="selected-seats-list" class="selected-chips">
+                            <span class="muted small">Ningun asiento seleccionado.</span>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="select-metodo">Metodo de pago</label>
+                        <select id="select-metodo" class="select">
+                            <% for (const m of metodosPago) { %>
+                                <option value="<%= m.id %>"><%= m.nombreMetodo %> (<%= m.comisionPorcentaje.toFixed(2) %>%)</option>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <div id="quote-box" class="card card-compact" hidden>
+                        <ul class="summary-list">
+                            <li class="summary-row"><span>Subtotal</span><span id="quote-subtotal">$0.00</span></li>
+                            <li class="summary-row"><span>Comision metodo</span><span id="quote-comision">$0.00</span></li>
+                            <li class="summary-row"><span>IVA (16%)</span><span id="quote-iva">$0.00</span></li>
+                            <li class="summary-row"><span>Cargo por servicio</span><span id="quote-cargo">$0.00</span></li>
+                            <li class="summary-row summary-total"><span>Total a pagar</span><span id="quote-total">$0.00</span></li>
+                        </ul>
+                    </div>
+
+                    <button id="btn-comprar" type="button" class="btn btn-primary btn-block" disabled>
+                        Confirmar compra
+                    </button>
+
+                    <div id="compra-alert" class="alert" hidden></div>
+                    <div id="compra-resultado" class="alert" hidden></div>
+                <% } else if (isAdmin) { %>
+                    <h2 class="section-title">Control rapido de asientos</h2>
+                    <p class="small muted">Haz clic en un asiento disponible o bloqueado para cambiar su estado. Las compras requieren una cuenta CLIENTE.</p>
+                    <div class="card card-compact">
+                        <div id="admin-seat-label"><strong>Ningun asiento seleccionado</strong></div>
+                        <div id="admin-seat-status" class="small muted mt-1"></div>
+                        <button id="btn-admin-toggle-seat" type="button" class="btn btn-primary btn-block mt-1" hidden>
+                            Cambiar estado
+                        </button>
+                    </div>
+                    <div id="admin-seat-alert" class="alert" hidden></div>
+                <% } else if (user && user.rol === 'AUDITOR') { %>
+                    <h2 class="section-title">Modo lectura</h2>
+                    <p class="small muted">Tu cuenta <strong>AUDITOR</strong> solo permite consultar disponibilidad y reportes.</p>
+                <% } else { %>
+                    <h2 class="section-title">Inicia sesion para comprar</h2>
+                    <p class="small muted">Debes iniciar sesion con una cuenta de cliente para seleccionar y reservar asientos.</p>
+                    <a class="btn btn-primary btn-block" href="/login?next=<%= encodeURIComponent('/eventos/' + evento.id) %>">Iniciar sesion</a>
+                    <a class="btn btn-secondary btn-block" href="/register">Crear cuenta</a>
+                <% } %>
+            </aside>
+        </div>
+    </div>
+</main>
+
+<script src="/js/evento.js" defer></script>
+<%- include('partials/footer') %>

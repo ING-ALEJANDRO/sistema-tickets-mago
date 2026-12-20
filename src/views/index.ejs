@@ -1,0 +1,53 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<%
+    const fmtDate = (ymd) => {
+        if (!ymd) return '-';
+        const p = String(ymd).slice(0, 10).split('-');
+        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ymd;
+    };
+%>
+
+<main class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Cartelera de Eventos</h1>
+                <p class="page-subtitle">Selecciona un evento activo para consultar zonas, disponibilidad y precios.</p>
+            </div>
+            <span class="badge badge-neutral">Motor de lectura: <%= dbEngine %></span>
+        </div>
+
+        <% if (eventos.length === 0) { %>
+            <div class="card empty-state">
+                <p>No hay eventos activos disponibles por el momento.</p>
+            </div>
+        <% } else { %>
+            <div class="events-grid">
+                <% for (const ev of eventos) { %>
+                    <article class="card event-card">
+                        <div class="stack">
+                            <div class="event-card-top">
+                                <span class="badge badge-neutral"><%= ev.categoria %></span>
+                                <span class="badge badge-ok"><%= ev.estado %></span>
+                            </div>
+                            <h2 class="event-title"><%= ev.titulo %></h2>
+                            <% if (ev.descripcion) { %>
+                                <p class="event-desc"><%= ev.descripcion %></p>
+                            <% } %>
+                            <ul class="meta-list">
+                                <li><strong>Recinto:</strong> <%= ev.recinto %> (<%= ev.ciudad %>)</li>
+                                <li><strong>Fecha:</strong> <%= fmtDate(ev.fechaEvento) %> · <%= ev.horaInicio.slice(0, 5) %> hrs</li>
+                                <li><strong>Zonas:</strong> <%= ev.totalZonas %> · <strong>Disponibles:</strong> <%= ev.asientosDisponibles %></li>
+                            </ul>
+                        </div>
+                        <a class="btn btn-primary btn-block" href="/eventos/<%= ev.id %>">Ver zonas y asientos</a>
+                    </article>
+                <% } %>
+            </div>
+        <% } %>
+    </div>
+</main>
+
+<%- include('partials/footer') %>
