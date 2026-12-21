@@ -16,50 +16,112 @@
         if (c.includes('teatro') || c.includes('obra') || c.includes('drama')) return '/images/teatro.jpg';
         return '/images/concierto.jpg';
     };
-    const featured = eventos.length > 0 ? eventos[0] : null;
     const categories = Array.from(new Set(eventos.map((e) => e.categoria).filter(Boolean)));
 %>
 
 <main class="main-content main-content--flush">
-    <% if (featured) { %>
-        <section class="hero" aria-label="Evento destacado">
-            <div class="hero-media">
-                <img
-                    class="hero-img"
-                    src="<%= imgFor(featured.categoria) %>"
-                    alt="<%= featured.titulo %>"
-                    referrerpolicy="no-referrer"
-                >
-                <div class="hero-scrim"></div>
-            </div>
-            <div class="container hero-inner">
-                <div class="hero-content">
-                    <div class="hero-meta">
-                        <span><%= featured.categoria %></span>
-                        <span class="sep" aria-hidden="true">·</span>
-                        <span><%= fmtDate(featured.fechaEvento) %></span>
-                        <span class="sep" aria-hidden="true">·</span>
-                        <span><%= featured.horaInicio.slice(0, 5) %> hrs</span>
-                        <span class="sep" aria-hidden="true">·</span>
-                        <span><%= featured.recinto %>, <%= featured.ciudad %></span>
-                    </div>
-                    <div class="playbill-rule" aria-hidden="true">
-                        <svg class="playbill-star" viewBox="0 0 12 12" fill="currentColor">
-                            <path d="M6 0 L7.2 4.8 L12 6 L7.2 7.2 L6 12 L4.8 7.2 L0 6 L4.8 4.8 Z"/>
-                        </svg>
-                    </div>
-                    <h1 class="hero-title"><%= featured.titulo %></h1>
-                    <% if (featured.descripcion) { %>
-                        <p class="hero-desc"><%= featured.descripcion %></p>
-                    <% } %>
-                    <div class="hero-cta-row">
-                        <a class="btn btn-accent btn-lg" href="/eventos/<%= featured.id %>">Elegir asientos</a>
-                        <span class="hero-avail">
-                            <%= featured.asientosDisponibles %> asientos disponibles en <%= featured.totalZonas %> <%= featured.totalZonas === 1 ? 'zona' : 'zonas' %>
-                        </span>
-                    </div>
+    <% if (eventos.length > 0) { %>
+        <section
+            id="hero-carousel"
+            class="hero hero-carousel"
+            aria-roledescription="carrusel"
+            aria-label="Eventos destacados"
+            data-slide-count="<%= eventos.length %>"
+        >
+            <div class="hero-viewport">
+                <div class="hero-track">
+                    <% eventos.forEach((ev, idx) => { %>
+                        <article
+                            class="hero-slide"
+                            aria-hidden="<%= idx === 0 ? 'false' : 'true' %>"
+                        >
+                            <div class="hero-media">
+                                <img
+                                    class="hero-img"
+                                    src="<%= imgFor(ev.categoria) %>"
+                                    alt="<%= ev.titulo %>"
+                                    referrerpolicy="no-referrer"
+                                >
+                                <div class="hero-scrim"></div>
+                            </div>
+                            <div class="container hero-inner">
+                                <div class="hero-content">
+                                    <div class="hero-meta">
+                                        <span><%= ev.categoria %></span>
+                                        <span class="sep" aria-hidden="true">·</span>
+                                        <span><%= fmtDate(ev.fechaEvento) %></span>
+                                        <span class="sep" aria-hidden="true">·</span>
+                                        <span><%= ev.horaInicio.slice(0, 5) %> hrs</span>
+                                        <span class="sep" aria-hidden="true">·</span>
+                                        <span><%= ev.recinto %>, <%= ev.ciudad %></span>
+                                    </div>
+                                    <div class="playbill-rule" aria-hidden="true">
+                                        <svg class="playbill-star" viewBox="0 0 12 12" fill="currentColor">
+                                            <path d="M6 0 L7.2 4.8 L12 6 L7.2 7.2 L6 12 L4.8 7.2 L0 6 L4.8 4.8 Z"/>
+                                        </svg>
+                                    </div>
+                                    <% if (idx === 0) { %>
+                                        <h1 class="hero-title"><%= ev.titulo %></h1>
+                                    <% } else { %>
+                                        <h2 class="hero-title"><%= ev.titulo %></h2>
+                                    <% } %>
+                                    <% if (ev.descripcion) { %>
+                                        <p class="hero-desc"><%= ev.descripcion %></p>
+                                    <% } %>
+                                    <div class="hero-cta-row">
+                                        <a class="btn btn-accent btn-lg" href="/eventos/<%= ev.id %>">Elegir asientos</a>
+                                        <span class="hero-avail">
+                                            <%= ev.asientosDisponibles %> asientos disponibles en <%= ev.totalZonas %> <%= ev.totalZonas === 1 ? 'zona' : 'zonas' %>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    <% }); %>
                 </div>
             </div>
+
+            <% if (eventos.length > 1) { %>
+                <div class="container hero-controls-layer">
+                    <div class="hero-indicators" role="tablist" aria-label="Seleccionar evento destacado">
+                        <% eventos.forEach((ev, idx) => { %>
+                            <button
+                                type="button"
+                                class="hero-indicator <%= idx === 0 ? 'is-active' : '' %>"
+                                data-slide-to="<%= idx %>"
+                                aria-label="Ver <%= ev.titulo %>"
+                                aria-selected="<%= idx === 0 ? 'true' : 'false' %>"
+                                role="tab"
+                            >
+                                <span class="hero-indicator-fill"></span>
+                            </button>
+                        <% }); %>
+                    </div>
+
+                    <div class="hero-arrows">
+                        <button
+                            type="button"
+                            class="hero-arrow"
+                            data-carousel-prev
+                            aria-label="Evento anterior"
+                        >
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M15 18l-6-6 6-6"/>
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            class="hero-arrow"
+                            data-carousel-next
+                            aria-label="Siguiente evento"
+                        >
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 18l6-6-6-6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            <% } %>
         </section>
     <% } %>
 

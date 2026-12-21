@@ -348,7 +348,31 @@ code,
     background: var(--ink);
     color: #ffffff;
     overflow: hidden;
-    min-height: 500px;
+    min-height: 510px;
+}
+
+.hero-viewport {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    touch-action: pan-y;
+}
+
+.hero-track {
+    display: flex;
+    will-change: transform;
+    transition: transform 680ms var(--ease);
+}
+
+.hero-track.is-instant {
+    transition: none;
+}
+
+.hero-slide {
+    position: relative;
+    flex: 0 0 100%;
+    min-width: 100%;
+    min-height: 510px;
     display: flex;
     align-items: flex-end;
 }
@@ -371,7 +395,7 @@ code,
     background: linear-gradient(
         180deg,
         rgba(17, 18, 20, 0.25) 0%,
-        rgba(17, 18, 20, 0.55) 48%,
+        rgba(17, 18, 20, 0.56) 48%,
         rgba(17, 18, 20, 0.94) 100%
     );
 }
@@ -380,11 +404,125 @@ code,
     position: relative;
     z-index: 2;
     width: 100%;
-    padding: 4.5rem 1.5rem 3.5rem;
+    padding: 4.5rem 1.5rem 4.75rem;
 }
 
 .hero-content {
     max-width: 720px;
+}
+
+.hero-controls-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1.45rem;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    pointer-events: none;
+}
+
+.hero-indicators {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    pointer-events: auto;
+}
+
+.hero-indicator {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+}
+
+.hero-indicator::before {
+    content: '';
+    width: 100%;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.28);
+    border-radius: 2px;
+    transition: background-color 180ms var(--ease);
+}
+
+.hero-indicator:hover::before {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.hero-indicator-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--brass);
+    border-radius: 2px;
+    transform-origin: left;
+    transform: scaleX(0);
+}
+
+.hero-indicator.is-active .hero-indicator-fill {
+    transform: scaleX(1);
+    animation: hero-progress 6s linear forwards;
+}
+
+.hero-carousel.is-paused .hero-indicator.is-active .hero-indicator-fill {
+    animation-play-state: paused;
+}
+
+@keyframes hero-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-track {
+        transition: none;
+    }
+
+    .hero-indicator.is-active .hero-indicator-fill {
+        animation: none;
+    }
+}
+
+.hero-arrows {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    pointer-events: auto;
+}
+
+.hero-arrow {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: rgba(17, 18, 20, 0.52);
+    backdrop-filter: blur(6px);
+    color: #f6f6f3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease), border-color 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.hero-arrow:hover {
+    background: rgba(17, 18, 20, 0.85);
+    border-color: var(--brass);
+    color: var(--brass);
+}
+
+.hero-arrow:active {
+    transform: scale(0.95);
 }
 
 .hero-meta {
@@ -461,6 +599,26 @@ code,
     font-size: 0.9rem;
     color: #d6d8de;
     font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+    .hero,
+    .hero-slide {
+        min-height: 440px;
+    }
+
+    .hero-inner {
+        padding: 3.5rem 1.25rem 5rem;
+    }
+
+    .hero-indicator {
+        width: 28px;
+    }
+
+    .hero-arrow {
+        width: 38px;
+        height: 38px;
+    }
 }
 
 /* Catalog Section */
