@@ -27,7 +27,8 @@ BEGIN
         u.password_hash,
         u.telefono,
         u.activo,
-        u.creado_en
+        u.creado_en,
+        u.session_id
     FROM usuarios u
     JOIN roles_app r ON r.id = u.id_rol
     WHERE u.correo = LOWER(TRIM(p_correo))

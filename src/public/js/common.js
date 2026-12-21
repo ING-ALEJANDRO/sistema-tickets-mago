@@ -134,12 +134,55 @@
             // Silencioso en polling visual
         }
     }
+    function initSingleSessionWatcher() {
+        const logoutBtn = document.getElementById('btn-logout');
+        const eventoRoot = document.getElementById('evento-root');
+        const isLoggedIn = Boolean(logoutBtn || eventoRoot?.dataset.userRole);
+        if (!isLoggedIn) return;
+
+        let redirecting = false;
+
+        async function verificarSesionActiva() {
+            if (redirecting) return;
+            try {
+                const res = await fetch('/api/auth/me', {
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                });
+                if (res.status === 401) {
+                    redirecting = true;
+                    window.__skipLeaveWarning = true;
+                    window.location.href = '/login?reason=session_replaced';
+                }
+            } catch {
+                // Ignorar fallos temporales de red
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                verificarSesionActiva();
+            }
+        });
+
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                verificarSesionActiva();
+            }
+        });
+
+        window.addEventListener('focus', verificarSesionActiva);
+
+        verificarSesionActiva();
+        setInterval(verificarSesionActiva, 5000);
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
         const logoutBtn = document.getElementById('btn-logout');
         if (logoutBtn) {
             logoutBtn.addEventListener('click', async () => {
                 logoutBtn.disabled = true;
+                window.__skipLeaveWarning = true;
                 try {
                     await apiFetch('/api/auth/logout', { method: 'POST' });
                 } finally {
@@ -151,6 +194,8 @@
         if (document.getElementById('db-status-bar')) {
             setInterval(pollHealth, 10000);
         }
+
+        initSingleSessionWatcher();
     });
 
     window.BoletajeUI = {

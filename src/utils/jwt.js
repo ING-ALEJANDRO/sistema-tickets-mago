@@ -9,7 +9,8 @@ export function signAuthToken(user) {
             sub: String(user.id),
             rol: user.rol,
             correo: user.correo,
-            nombre: user.nombreCompleto
+            nombre: user.nombreCompleto,
+            sid: user.sessionId ?? null
         },
         env.jwt.secret,
         {

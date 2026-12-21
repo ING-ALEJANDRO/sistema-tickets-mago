@@ -183,3 +183,5 @@ CREATE TABLE pendientes_sync_pg (
     sincronizado_en DATETIME     NULL,
     INDEX idx_sync_pg_estado_id (estado, id)
 ) ENGINE=InnoDB;
+
+ALTER TABLE usuarios ADD COLUMN session_id VARCHAR(64) NULL AFTER activo;

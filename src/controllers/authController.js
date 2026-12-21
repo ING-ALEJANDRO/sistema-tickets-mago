@@ -22,7 +22,10 @@ export async function register(req, res) {
     });
 }
 
-export function logout(_req, res) {
+export async function logout(req, res) {
+    if (req.user?.id) {
+        await authService.logout(req.user.id);
+    }
     const { maxAge: _maxAge, ...clearOptions } = getAuthCookieOptions();
     res.clearCookie(AUTH_COOKIE_NAME, clearOptions);
     res.status(200).json({

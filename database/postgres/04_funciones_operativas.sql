@@ -11,6 +11,7 @@ SET TIME ZONE 'UTC';
 -- ============================================================================
 
 -- 1. Obtener usuario por correo para login
+DROP FUNCTION IF EXISTS operativa.sp_obtener_usuario_por_correo(VARCHAR);
 CREATE OR REPLACE FUNCTION operativa.sp_obtener_usuario_por_correo(
     p_correo VARCHAR
 )
@@ -23,7 +24,8 @@ RETURNS TABLE (
     password_hash   VARCHAR,
     telefono        VARCHAR,
     activo          BOOLEAN,
-    creado_en       TIMESTAMPTZ
+    creado_en       TIMESTAMPTZ,
+    session_id      VARCHAR
 )
 LANGUAGE plpgsql
 STABLE
@@ -41,13 +43,17 @@ BEGIN
         u.password_hash,
         u.telefono,
         u.activo,
-        u.creado_en
+        u.creado_en,
+        u.session_id
     FROM operativa.usuarios u
     JOIN operativa.roles_app r ON r.id = u.id_rol
     WHERE u.correo = LOWER(BTRIM(COALESCE(p_correo, '')))
     LIMIT 1;
 END;
 $$;
+
+GRANT EXECUTE ON FUNCTION operativa.sp_obtener_usuario_por_correo(VARCHAR)
+    TO rol_admin, rol_cliente;
 
 -- 2. Consulta segura de reservaciones propias (anti-IDOR)
 CREATE OR REPLACE FUNCTION operativa.sp_mis_reservaciones(

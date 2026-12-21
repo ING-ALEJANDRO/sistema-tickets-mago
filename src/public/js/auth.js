@@ -6,6 +6,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const alertEl = document.getElementById('login-alert');
         const submitBtn = loginForm.querySelector('button[type="submit"]');
 
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('reason') === 'session_replaced') {
+            showAlert(
+                alertEl,
+                'Tu sesión se cerró porque se inició sesión en otro dispositivo.',
+                'warn'
+            );
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
         loginForm.addEventListener('submit', async (event) => {
             event.preventDefault();
             clearAlert(alertEl);

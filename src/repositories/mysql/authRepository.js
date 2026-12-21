@@ -43,3 +43,10 @@ export async function listarUsuarios(pool) {
     `);
     return rows.map(mapUsuarioPublico);
 }
+
+export async function actualizarSessionId(pool, idUsuario, sessionId) {
+    await pool.execute(
+        'UPDATE usuarios SET session_id = ? WHERE id = ?',
+        [sessionId, idUsuario]
+    );
+}

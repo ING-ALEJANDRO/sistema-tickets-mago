@@ -1,5 +1,6 @@
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
+import { AppError } from '../utils/AppError.js';
 import {
     isMysqlConnectionError,
     isPostgresConnectionError
@@ -244,15 +245,35 @@ export async function ejecutarCicloSincronizacion() {
 }
 
 export async function listarColaSync({ origen = 'mysql', estado, limit = 50 } = {}, role = DB_ROLES.ADMIN) {
+    const dbRole = role === DB_ROLES.AUDITOR ? DB_ROLES.AUDITOR : DB_ROLES.ADMIN;
+
     if (origen === 'postgres') {
-        const pool = getPgPool(role === DB_ROLES.AUDITOR ? DB_ROLES.AUDITOR : DB_ROLES.ADMIN);
-        const data = await pgOutbox.listarCola(pool, { estado, limit });
-        return { data, engine: 'POSTGRES' };
+        try {
+            const data = await pgOutbox.listarCola(getPgPool(dbRole), { estado, limit });
+            return { data, engine: 'POSTGRES' };
+        } catch (err) {
+            if (isPostgresConnectionError(err)) {
+                reportPostgresDown(err);
+                throw AppError.serviceUnavailable(
+                    'La base de datos de respaldo (PostgreSQL) no esta disponible.',
+                    'POSTGRES_UNAVAILABLE'
+                );
+            }
+            throw err;
+        }
     }
 
-    return runReadWithFallback({
-        role: role === DB_ROLES.AUDITOR ? DB_ROLES.AUDITOR : DB_ROLES.ADMIN,
-        mysqlFn: (pool) => mysqlOutbox.listarCola(pool, { estado, limit }),
-        pgFn: (pool) => pgOutbox.listarCola(pool, { estado, limit })
-    });
+    try {
+        const data = await mysqlOutbox.listarCola(getMysqlPool(dbRole), { estado, limit });
+        return { data, engine: 'MYSQL' };
+    } catch (err) {
+        if (isMysqlConnectionError(err)) {
+            reportMysqlDown(err);
+            throw AppError.serviceUnavailable(
+                'La base de datos principal (MySQL) no esta disponible para consultar su cola.',
+                'MYSQL_UNAVAILABLE'
+            );
+        }
+        throw err;
+    }
 }

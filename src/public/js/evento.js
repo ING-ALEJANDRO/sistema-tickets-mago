@@ -237,6 +237,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
+        const LEAVE_WARNING =
+            'Tienes asientos seleccionados sin comprar. Si sales de esta página, se perderá tu selección. ¿Deseas continuar?';
+
+        window.addEventListener('beforeunload', (event) => {
+            if (selectedSeats.size > 0 && !window.__skipLeaveWarning) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        });
+
+        document.addEventListener('click', (event) => {
+            if (selectedSeats.size === 0) return;
+            const link = event.target.closest('a[href]');
+            if (!link) return;
+
+            const href = link.getAttribute('href') || '';
+            if (
+                href.startsWith('#') ||
+                href.startsWith('mailto:') ||
+                link.target === '_blank'
+            ) {
+                return;
+            }
+
+            if (!window.confirm(LEAVE_WARNING)) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        });
     }
 
     if (isAdmin && btnAdminToggle) {

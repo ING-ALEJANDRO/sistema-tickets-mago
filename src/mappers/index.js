@@ -15,7 +15,8 @@ export function mapUsuarioAuth(row) {
         telefono: row.telefono ?? null,
         activo: toBool(row.activo),
         creadoEn: toIsoUtc(row.creado_en),
-        passwordHash: row.password_hash
+        passwordHash: row.password_hash,
+        sessionId: row.session_id ?? null
     };
 }
 

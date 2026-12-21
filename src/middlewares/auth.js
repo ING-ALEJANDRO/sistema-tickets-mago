@@ -1,5 +1,6 @@
 import { AppError } from '../utils/AppError.js';
-import { AUTH_COOKIE_NAME, verifyAuthToken } from '../utils/jwt.js';
+import { AUTH_COOKIE_NAME, getAuthCookieOptions, verifyAuthToken } from '../utils/jwt.js';
+import { obtenerSessionIdPorCorreo } from '../services/authService.js';
 
 function extractToken(req) {
     const cookieToken = req.cookies?.[AUTH_COOKIE_NAME];
@@ -23,11 +24,24 @@ function payloadToUser(payload) {
         id: Number(payload.sub),
         rol: payload.rol,
         correo: payload.correo,
-        nombreCompleto: payload.nombre
+        nombreCompleto: payload.nombre,
+        sessionId: payload.sid ?? null
     };
 }
 
-export function attachUserIfPresent(req, res, next) {
+function clearAuthCookie(res) {
+    const { maxAge: _maxAge, ...clearOptions } = getAuthCookieOptions();
+    res.clearCookie(AUTH_COOKIE_NAME, clearOptions);
+}
+
+async function isSessionValid(payload) {
+    if (!payload.sid || !payload.correo) return false;
+    const current = await obtenerSessionIdPorCorreo(payload.correo);
+    if (!current || !current.activo) return false;
+    return current.sessionId === payload.sid;
+}
+
+export async function attachUserIfPresent(req, res, next) {
     const token = extractToken(req);
     req.user = null;
     res.locals.user = null;
@@ -39,10 +53,17 @@ export function attachUserIfPresent(req, res, next) {
 
     try {
         const payload = verifyAuthToken(token);
+        const valid = await isSessionValid(payload);
+        if (!valid) {
+            clearAuthCookie(res);
+            next();
+            return;
+        }
         const user = payloadToUser(payload);
         req.user = user;
         res.locals.user = user;
     } catch {
+        clearAuthCookie(res);
         req.user = null;
         res.locals.user = null;
     }
@@ -50,7 +71,7 @@ export function attachUserIfPresent(req, res, next) {
     next();
 }
 
-export function requireAuth(req, res, next) {
+export async function requireAuth(req, res, next) {
     const token = extractToken(req);
     if (!token) {
         next(AppError.unauthorized('Debes iniciar sesion para acceder a este recurso.'));
@@ -59,11 +80,22 @@ export function requireAuth(req, res, next) {
 
     try {
         const payload = verifyAuthToken(token);
+        const valid = await isSessionValid(payload);
+        if (!valid) {
+            clearAuthCookie(res);
+            next(
+                AppError.unauthorized(
+                    'Tu sesion se cerro porque iniciaste sesion en otro dispositivo.'
+                )
+            );
+            return;
+        }
         const user = payloadToUser(payload);
         req.user = user;
         res.locals.user = user;
         next();
     } catch {
+        clearAuthCookie(res);
         next(AppError.unauthorized('Sesion no valida o expirada.'));
     }
 }

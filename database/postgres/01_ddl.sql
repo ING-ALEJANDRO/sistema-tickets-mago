@@ -193,3 +193,5 @@ CREATE TABLE auditoria.historial_precios (
         ON UPDATE CASCADE ON DELETE RESTRICT
 );
 CREATE INDEX idx_hist_precio_zona_fecha ON auditoria.historial_precios(id_zona, fecha_cambio);
+
+ALTER TABLE operativa.usuarios ADD COLUMN session_id VARCHAR(64) NULL;
