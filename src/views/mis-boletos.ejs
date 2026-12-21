@@ -3,10 +3,13 @@
 
 <%
     const money = (n) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(Number(n || 0));
+    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     const fmtDate = (ymd) => {
         if (!ymd) return '-';
         const p = String(ymd).slice(0, 10).split('-');
-        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ymd;
+        if (p.length !== 3) return ymd;
+        const m = months[Number(p[1]) - 1] || p[1];
+        return `${Number(p[2])} ${m} ${p[0]}`;
     };
 %>
 
@@ -15,61 +18,80 @@
         <div class="page-header">
             <div>
                 <h1 class="page-title">Mis Boletos</h1>
-                <p class="page-subtitle">Historial de tus reservaciones y folios confirmados.</p>
+                <p class="page-subtitle">Tus pases digitales confirmados y su detalle de compra.</p>
             </div>
-            <span class="badge badge-neutral">Motor de lectura: <%= dbEngine %></span>
+            <a class="btn btn-secondary" href="/">Explorar cartelera</a>
         </div>
 
-        <div class="alert mb-2">
-            Para solicitar una cancelacion o reembolso, comparte tu folio con administracion:
-            <strong><%= adminContact.email %></strong> · <strong><%= adminContact.phone %></strong>.
+        <div class="support-note">
+            <span>¿Necesitas ayuda o solicitar un reembolso? Comparte tu folio con soporte.</span>
+            <span><strong><%= adminContact.email %></strong> · <strong><%= adminContact.phone %></strong></span>
         </div>
 
         <% if (reservaciones.length === 0) { %>
             <div class="card empty-state">
-                <p>Todavia no tienes boletos registrados.</p>
-                <a class="btn btn-primary mt-1" href="/">Explorar cartelera</a>
+                <h2>Aún no tienes boletos</h2>
+                <p class="mb-2">Cuando confirmes una compra aparecerán aquí tus pases con folio único.</p>
+                <a class="btn btn-primary" href="/">Ver eventos disponibles</a>
             </div>
         <% } else { %>
-            <div class="table-wrap">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Folio</th>
-                            <th>Evento</th>
-                            <th>Fecha</th>
-                            <th>Zona / Asiento</th>
-                            <th>Metodo</th>
-                            <th class="text-right">Subtotal</th>
-                            <th class="text-right">Cargo</th>
-                            <th class="text-right">Total</th>
-                            <th>Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <% for (const r of reservaciones) { %>
-                            <tr>
-                                <td class="mono"><%= r.folio %></td>
-                                <td>
-                                    <strong><%= r.evento %></strong>
-                                    <div class="small muted"><%= r.recinto %></div>
-                                </td>
-                                <td class="small"><%= fmtDate(r.fechaEvento) %> · <%= r.horaInicio.slice(0, 5) %></td>
-                                <td><%= r.zona %> · <strong><%= r.asiento %></strong></td>
-                                <td class="small"><%= r.metodoPago %></td>
-                                <td class="text-right"><%= money(r.subtotal) %></td>
-                                <td class="text-right"><%= money(r.cargoServicio) %></td>
-                                <td class="text-right"><strong><%= money(r.totalPagar) %></strong></td>
-                                <td>
-                                    <span class="badge <%= r.estado === 'PAGADA' ? 'badge-ok' : 'badge-err' %>"><%= r.estado %></span>
-                                    <% if (r.motivoCancelacion) { %>
-                                        <div class="small muted mt-1"><%= r.motivoCancelacion %></div>
-                                    <% } %>
-                                </td>
-                            </tr>
-                        <% } %>
-                    </tbody>
-                </table>
+            <div class="tickets-list">
+                <% for (const r of reservaciones) { %>
+                    <article class="ticket-pass <%= r.estado === 'CANCELADA' ? 'is-cancelled' : '' %>">
+                        <div class="ticket-main">
+                            <div class="ticket-top-meta">
+                                <span class="ticket-status-label <%= r.estado === 'PAGADA' ? 'is-ok' : 'is-err' %>">
+                                    <%= r.estado === 'PAGADA' ? 'Confirmado' : 'Cancelado' %>
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span><%= fmtDate(r.fechaEvento) %></span>
+                                <span aria-hidden="true">·</span>
+                                <span><%= r.horaInicio.slice(0, 5) %> hrs</span>
+                            </div>
+
+                            <h2 class="ticket-event-title"><%= r.evento %></h2>
+                            <p class="muted small"><%= r.recinto %></p>
+
+                            <div class="ticket-info-grid">
+                                <div>
+                                    <span class="ticket-field-label">Zona</span>
+                                    <span class="ticket-field-val"><%= r.zona %></span>
+                                </div>
+                                <div>
+                                    <span class="ticket-field-label">Método de pago</span>
+                                    <span class="ticket-field-val"><%= r.metodoPago %></span>
+                                </div>
+                                <div>
+                                    <span class="ticket-field-label">Desglose</span>
+                                    <span class="ticket-field-val"><%= money(r.subtotal) %> + <%= money(r.cargoServicio) %></span>
+                                </div>
+                            </div>
+
+                            <% if (r.motivoCancelacion) { %>
+                                <p class="ticket-cancel-reason">Motivo de cancelación: <%= r.motivoCancelacion %></p>
+                            <% } %>
+                        </div>
+
+                        <div class="ticket-stub">
+                            <svg class="ticket-stub-seal" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                                <rect x="14" y="2.2" width="16.68" height="16.68" transform="rotate(45 14 2.2)" stroke="currentColor" stroke-width="1.35"/>
+                                <path d="M14 6.5 L15.7 12.3 L21.5 14 L15.7 15.7 L14 21.5 L12.3 15.7 L6.5 14 L12.3 12.3 Z" fill="currentColor"/>
+                            </svg>
+                            <div>
+                                <span class="ticket-field-label">Asiento</span>
+                                <div class="ticket-seat-big"><%= r.asiento %></div>
+                            </div>
+                            <div>
+                                <span class="ticket-field-label">Folio</span>
+                                <div class="ticket-folio"><%= r.folio %></div>
+                            </div>
+                            <div>
+                                <span class="ticket-field-label">Total pagado</span>
+                                <div class="ticket-total"><%= money(r.totalPagar) %></div>
+                            </div>
+                        </div>
+                    </article>
+                <% } %>
             </div>
         <% } %>
     </div>

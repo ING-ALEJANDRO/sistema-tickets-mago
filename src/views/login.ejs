@@ -1,29 +1,42 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
 
-<main class="main-content">
-    <div class="container">
-        <div class="auth-wrapper card">
-            <h1 class="page-title mb-1">Iniciar sesion</h1>
-            <p class="page-subtitle mb-2">Accede con tu correo y contrasena registrados.</p>
+<main class="auth-split">
+    <section class="auth-visual" aria-label="Ambiente del recinto">
+        <img src="/images/foyer.jpg" alt="Vestíbulo principal de Taquilla El Mago" referrerpolicy="no-referrer">
+        <div class="auth-visual-scrim"></div>
+        <div class="auth-visual-copy">
+            <svg class="auth-seal" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect x="14" y="2.2" width="16.68" height="16.68" transform="rotate(45 14 2.2)" stroke="currentColor" stroke-width="1.35"/>
+                <path d="M14 6.5 L15.7 12.3 L21.5 14 L15.7 15.7 L14 21.5 L12.3 15.7 L6.5 14 L12.3 12.3 Z" fill="currentColor"/>
+            </svg>
+            <h2 class="auth-visual-title">Cuando se apagan las luces, empieza la función</h2>
+            <p class="auth-visual-text">Accede a tus pases digitales, revisa tu historial y reserva tus lugares para la próxima función.</p>
+        </div>
+    </section>
 
-            <div id="login-alert" class="alert mb-1" hidden></div>
+    <section class="auth-panel">
+        <div class="auth-form-box">
+            <h1 class="auth-title">Iniciar sesión</h1>
+            <p class="auth-subtitle">Ingresa tu correo y contraseña para continuar.</p>
+
+            <div id="login-alert" class="alert mb-2" hidden></div>
 
             <form id="form-login" class="form-grid" data-next="<%= nextUrl %>">
                 <div class="field">
-                    <label for="login-correo">Correo electronico</label>
-                    <input id="login-correo" name="correo" type="email" class="input" required autocomplete="email">
+                    <label for="login-correo">Correo electrónico</label>
+                    <input id="login-correo" name="correo" type="email" class="input" required autocomplete="email" placeholder="nombre@correo.com">
                 </div>
                 <div class="field">
-                    <label for="login-password">Contrasena</label>
-                    <input id="login-password" name="password" type="password" class="input" required autocomplete="current-password">
+                    <label for="login-password">Contraseña</label>
+                    <input id="login-password" name="password" type="password" class="input" required autocomplete="current-password" placeholder="••••••••">
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+                <button type="submit" class="btn btn-primary btn-block btn-lg mt-1">Entrar</button>
             </form>
 
-            <p class="small muted mt-2">¿No tienes cuenta? <a href="/register">Registrate aqui</a>.</p>
+            <p class="auth-switch">¿Todavía no tienes cuenta? <a href="/register">Regístrate aquí</a>.</p>
         </div>
-    </div>
+    </section>
 </main>
 
 <script src="/js/auth.js" defer></script>

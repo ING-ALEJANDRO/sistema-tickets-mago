@@ -1,37 +1,50 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
 
-<main class="main-content">
-    <div class="container">
-        <div class="auth-wrapper card">
-            <h1 class="page-title mb-1">Crear cuenta</h1>
-            <p class="page-subtitle mb-2">Registra una cuenta de cliente para comprar boletos.</p>
+<main class="auth-split">
+    <section class="auth-visual" aria-label="Ambiente del recinto">
+        <img src="/images/foyer.jpg" alt="Vestíbulo principal de Taquilla El Mago" referrerpolicy="no-referrer">
+        <div class="auth-visual-scrim"></div>
+        <div class="auth-visual-copy">
+            <svg class="auth-seal" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect x="14" y="2.2" width="16.68" height="16.68" transform="rotate(45 14 2.2)" stroke="currentColor" stroke-width="1.35"/>
+                <path d="M14 6.5 L15.7 12.3 L21.5 14 L15.7 15.7 L14 21.5 L12.3 15.7 L6.5 14 L12.3 12.3 Z" fill="currentColor"/>
+            </svg>
+            <h2 class="auth-visual-title">Elige tu asiento antes de que abra el telón</h2>
+            <p class="auth-visual-text">Crea tu cuenta en un minuto para reservar lugares numerados en conciertos, conferencias y teatro.</p>
+        </div>
+    </section>
 
-            <div id="register-alert" class="alert mb-1" hidden></div>
+    <section class="auth-panel">
+        <div class="auth-form-box">
+            <h1 class="auth-title">Crear cuenta</h1>
+            <p class="auth-subtitle">Completa tus datos para comenzar a comprar boletos.</p>
+
+            <div id="register-alert" class="alert mb-2" hidden></div>
 
             <form id="form-register" class="form-grid">
                 <div class="field">
                     <label for="reg-nombre">Nombre completo</label>
-                    <input id="reg-nombre" name="nombreCompleto" type="text" class="input" minlength="3" maxlength="120" required>
+                    <input id="reg-nombre" name="nombreCompleto" type="text" class="input" minlength="3" maxlength="120" required placeholder="Tu nombre y apellidos">
                 </div>
                 <div class="field">
-                    <label for="reg-correo">Correo electronico</label>
-                    <input id="reg-correo" name="correo" type="email" class="input" maxlength="120" required autocomplete="email">
+                    <label for="reg-correo">Correo electrónico</label>
+                    <input id="reg-correo" name="correo" type="email" class="input" maxlength="120" required autocomplete="email" placeholder="nombre@correo.com">
                 </div>
                 <div class="field">
-                    <label for="reg-telefono">Telefono (opcional)</label>
-                    <input id="reg-telefono" name="telefono" type="tel" class="input" maxlength="20">
+                    <label for="reg-telefono">Teléfono (opcional)</label>
+                    <input id="reg-telefono" name="telefono" type="tel" class="input" maxlength="20" placeholder="10 dígitos">
                 </div>
                 <div class="field">
-                    <label for="reg-password">Contrasena (min. 6 caracteres)</label>
-                    <input id="reg-password" name="password" type="password" class="input" minlength="6" maxlength="72" required autocomplete="new-password">
+                    <label for="reg-password">Contraseña (mín. 6 caracteres)</label>
+                    <input id="reg-password" name="password" type="password" class="input" minlength="6" maxlength="72" required autocomplete="new-password" placeholder="Mínimo 6 caracteres">
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Registrarme</button>
+                <button type="submit" class="btn btn-primary btn-block btn-lg mt-1">Registrarme</button>
             </form>
 
-            <p class="small muted mt-2">¿Ya tienes cuenta? <a href="/login">Inicia sesion</a>.</p>
+            <p class="auth-switch">¿Ya tienes una cuenta? <a href="/login">Inicia sesión</a>.</p>
         </div>
-    </div>
+    </section>
 </main>
 
 <script src="/js/auth.js" defer></script>

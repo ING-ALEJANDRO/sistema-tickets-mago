@@ -127,8 +127,6 @@ document.addEventListener('DOMContentLoaded', () => {
         compraResultado.appendChild(heading);
 
         const data = payload.data;
-        const motorLabel = data.motor || engine || 'MYSQL';
-        compraResultado.appendChild(makeEl('div', 'small mt-1', `Motor usado: ${motorLabel}`));
 
         if (isBatch) {
             const ul = makeEl('ul', 'summary-list mt-1');

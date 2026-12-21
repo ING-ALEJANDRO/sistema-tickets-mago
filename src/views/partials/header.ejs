@@ -1,39 +1,33 @@
 <header class="site-header">
     <div class="container header-inner">
-        <a class="brand" href="/">Sistema de Boletaje</a>
-        <nav class="header-nav">
+        <a class="brand" href="/">
+            <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect x="14" y="2.2" width="16.68" height="16.68" transform="rotate(45 14 2.2)" stroke="currentColor" stroke-width="1.35"/>
+                <path d="M14 6.5 L15.7 12.3 L21.5 14 L15.7 15.7 L14 21.5 L12.3 15.7 L6.5 14 L12.3 12.3 Z" fill="currentColor"/>
+            </svg>
+            <span>Taquilla El Mago</span>
+        </a>
+
+        <nav class="header-nav" aria-label="Navegación principal">
             <a class="nav-link <%= currentPath === '/' ? 'is-active' : '' %>" href="/">Cartelera</a>
-            <% if (user) { %>
-                <% if (user.rol === 'CLIENTE') { %>
-                    <a class="nav-link <%= currentPath === '/mis-boletos' ? 'is-active' : '' %>" href="/mis-boletos">Mis Boletos</a>
-                <% } %>
-                <% if (user.rol === 'ADMIN' || user.rol === 'AUDITOR') { %>
-                    <a class="nav-link <%= currentPath === '/admin' ? 'is-active' : '' %>" href="/admin">Panel Admin</a>
-                <% } %>
+            <% if (user && user.rol === 'CLIENTE') { %>
+                <a class="nav-link <%= currentPath === '/mis-boletos' ? 'is-active' : '' %>" href="/mis-boletos">Mis Boletos</a>
             <% } %>
-            <span
-                id="db-status-bar"
-                class="db-pill"
-                data-state="<%= failoverStatus.state %>"
-                data-engine="<%= failoverStatus.activeEngine %>"
-            >BD: <%= failoverStatus.activeEngine %> (<%= failoverStatus.state %>)</span>
-            <% if (user) { %>
-                <span class="user-chip"><%= user.nombreCompleto %> (<%= user.rol %>)</span>
-                <button id="btn-logout" class="btn btn-ghost-light" type="button">Salir</button>
-            <% } else { %>
-                <a class="nav-link <%= currentPath === '/login' ? 'is-active' : '' %>" href="/login">Iniciar sesion</a>
-                <a class="nav-link <%= currentPath === '/register' ? 'is-active' : '' %>" href="/register">Registrarse</a>
+            <% if (user && (user.rol === 'ADMIN' || user.rol === 'AUDITOR')) { %>
+                <a class="nav-link <%= currentPath === '/admin' ? 'is-active' : '' %>" href="/admin">Administración</a>
+            <% } %>
+            <% if (!user) { %>
+                <a class="nav-link <%= currentPath === '/register' ? 'is-active' : '' %>" href="/register">Crear cuenta</a>
             <% } %>
         </nav>
+
+        <div class="header-actions">
+            <% if (user) { %>
+                <span class="user-name" title="<%= user.correo %>"><%= user.nombreCompleto.split(' ')[0] %></span>
+                <button id="btn-logout" class="btn btn-outline-light btn-sm" type="button">Salir</button>
+            <% } else { %>
+                <a class="btn btn-accent btn-sm" href="/login">Iniciar sesión</a>
+            <% } %>
+        </div>
     </div>
 </header>
-
-<div id="failover-banner" class="failover-banner" <%= failoverStatus.state === 'NORMAL' ? 'hidden' : '' %>>
-    <div class="container" id="failover-banner-text">
-        <% if (failoverStatus.state === 'FAILOVER') { %>
-            Modo respaldo activo (PostgreSQL). Las consultas y compras siguen operando; los cambios de catalogo estan pausados temporalmente.
-        <% } else if (failoverStatus.state === 'RECUPERANDO') { %>
-            Reconciliando operaciones pendientes (<%= failoverStatus.pendingPgToMysql %>). Las escrituras se reanudaran en unos segundos.
-        <% } %>
-    </div>
-</div>

@@ -2,52 +2,154 @@
 <%- include('partials/header') %>
 
 <%
+    const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     const fmtDate = (ymd) => {
         if (!ymd) return '-';
         const p = String(ymd).slice(0, 10).split('-');
-        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : ymd;
+        if (p.length !== 3) return ymd;
+        const m = months[Number(p[1]) - 1] || p[1];
+        return `${Number(p[2])} ${m} ${p[0]}`;
     };
+    const imgFor = (categoria = '') => {
+        const c = String(categoria).toLowerCase();
+        if (c.includes('conferencia') || c.includes('charla') || c.includes('ciber')) return '/images/conferencia.jpg';
+        if (c.includes('teatro') || c.includes('obra') || c.includes('drama')) return '/images/teatro.jpg';
+        return '/images/concierto.jpg';
+    };
+    const featured = eventos.length > 0 ? eventos[0] : null;
+    const categories = Array.from(new Set(eventos.map((e) => e.categoria).filter(Boolean)));
 %>
 
-<main class="main-content">
-    <div class="container">
-        <div class="page-header">
-            <div>
-                <h1 class="page-title">Cartelera de Eventos</h1>
-                <p class="page-subtitle">Selecciona un evento activo para consultar zonas, disponibilidad y precios.</p>
+<main class="main-content main-content--flush">
+    <% if (featured) { %>
+        <section class="hero" aria-label="Evento destacado">
+            <div class="hero-media">
+                <img
+                    class="hero-img"
+                    src="<%= imgFor(featured.categoria) %>"
+                    alt="<%= featured.titulo %>"
+                    referrerpolicy="no-referrer"
+                >
+                <div class="hero-scrim"></div>
             </div>
-            <span class="badge badge-neutral">Motor de lectura: <%= dbEngine %></span>
-        </div>
+            <div class="container hero-inner">
+                <div class="hero-content">
+                    <div class="hero-meta">
+                        <span><%= featured.categoria %></span>
+                        <span class="sep" aria-hidden="true">·</span>
+                        <span><%= fmtDate(featured.fechaEvento) %></span>
+                        <span class="sep" aria-hidden="true">·</span>
+                        <span><%= featured.horaInicio.slice(0, 5) %> hrs</span>
+                        <span class="sep" aria-hidden="true">·</span>
+                        <span><%= featured.recinto %>, <%= featured.ciudad %></span>
+                    </div>
+                    <div class="playbill-rule" aria-hidden="true">
+                        <svg class="playbill-star" viewBox="0 0 12 12" fill="currentColor">
+                            <path d="M6 0 L7.2 4.8 L12 6 L7.2 7.2 L6 12 L4.8 7.2 L0 6 L4.8 4.8 Z"/>
+                        </svg>
+                    </div>
+                    <h1 class="hero-title"><%= featured.titulo %></h1>
+                    <% if (featured.descripcion) { %>
+                        <p class="hero-desc"><%= featured.descripcion %></p>
+                    <% } %>
+                    <div class="hero-cta-row">
+                        <a class="btn btn-accent btn-lg" href="/eventos/<%= featured.id %>">Elegir asientos</a>
+                        <span class="hero-avail">
+                            <%= featured.asientosDisponibles %> asientos disponibles en <%= featured.totalZonas %> <%= featured.totalZonas === 1 ? 'zona' : 'zonas' %>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    <% } %>
 
-        <% if (eventos.length === 0) { %>
-            <div class="card empty-state">
-                <p>No hay eventos activos disponibles por el momento.</p>
-            </div>
-        <% } else { %>
-            <div class="events-grid">
-                <% for (const ev of eventos) { %>
-                    <article class="card event-card">
-                        <div class="stack">
-                            <div class="event-card-top">
-                                <span class="badge badge-neutral"><%= ev.categoria %></span>
-                                <span class="badge badge-ok"><%= ev.estado %></span>
-                            </div>
-                            <h2 class="event-title"><%= ev.titulo %></h2>
-                            <% if (ev.descripcion) { %>
-                                <p class="event-desc"><%= ev.descripcion %></p>
-                            <% } %>
-                            <ul class="meta-list">
-                                <li><strong>Recinto:</strong> <%= ev.recinto %> (<%= ev.ciudad %>)</li>
-                                <li><strong>Fecha:</strong> <%= fmtDate(ev.fechaEvento) %> · <%= ev.horaInicio.slice(0, 5) %> hrs</li>
-                                <li><strong>Zonas:</strong> <%= ev.totalZonas %> · <strong>Disponibles:</strong> <%= ev.asientosDisponibles %></li>
-                            </ul>
-                        </div>
-                        <a class="btn btn-primary btn-block" href="/eventos/<%= ev.id %>">Ver zonas y asientos</a>
-                    </article>
+    <section class="catalog-section">
+        <div class="container">
+            <div class="section-bar">
+                <div>
+                    <h2 class="section-heading">Cartelera disponible</h2>
+                    <p class="section-sub">Explora funciones activas, consulta el mapa de la sala y asegura tus lugares al instante.</p>
+                </div>
+
+                <% if (categories.length > 1) { %>
+                    <div class="filter-group" role="tablist" aria-label="Filtrar eventos por categoría">
+                        <button type="button" class="filter-btn is-active" data-filter="all">Todos</button>
+                        <% for (const cat of categories) { %>
+                            <button type="button" class="filter-btn" data-filter="<%= cat.toLowerCase() %>"><%= cat %></button>
+                        <% } %>
+                    </div>
                 <% } %>
             </div>
-        <% } %>
-    </div>
+
+            <% if (eventos.length === 0) { %>
+                <div class="card empty-state">
+                    <h2>Sin funciones activas por ahora</h2>
+                    <p>Vuelve pronto para descubrir los próximos conciertos, obras y conferencias.</p>
+                </div>
+            <% } else { %>
+                <div id="events-grid" class="events-grid">
+                    <% for (const ev of eventos) { %>
+                        <article class="event-card" data-category="<%= String(ev.categoria || '').toLowerCase() %>">
+                            <a class="event-card-media" href="/eventos/<%= ev.id %>">
+                                <img
+                                    src="<%= imgFor(ev.categoria) %>"
+                                    alt="<%= ev.titulo %>"
+                                    referrerpolicy="no-referrer"
+                                >
+                            </a>
+                            <div class="event-card-body">
+                                <div class="meta-line">
+                                    <span class="meta-cat"><%= ev.categoria %></span>
+                                    <span aria-hidden="true">·</span>
+                                    <span><%= fmtDate(ev.fechaEvento) %></span>
+                                    <span aria-hidden="true">·</span>
+                                    <span><%= ev.horaInicio.slice(0, 5) %> hrs</span>
+                                </div>
+                                <h3 class="event-title">
+                                    <a href="/eventos/<%= ev.id %>"><%= ev.titulo %></a>
+                                </h3>
+                                <% if (ev.descripcion) { %>
+                                    <p class="event-desc"><%= ev.descripcion %></p>
+                                <% } %>
+                                <div class="event-details">
+                                    <div class="event-details-row">
+                                        <span class="event-details-label">Recinto</span>
+                                        <span class="event-details-val"><%= ev.recinto %>, <%= ev.ciudad %></span>
+                                    </div>
+                                    <div class="event-details-row">
+                                        <span class="event-details-label">Disponibilidad</span>
+                                        <span class="event-details-val"><%= ev.asientosDisponibles %> lugares · <%= ev.totalZonas %> zonas</span>
+                                    </div>
+                                </div>
+                                <a class="btn btn-dark btn-block" href="/eventos/<%= ev.id %>">Ver mapa y comprar</a>
+                            </div>
+                        </article>
+                    <% } %>
+                </div>
+            <% } %>
+
+            <section class="promises-section" aria-label="Cómo funciona">
+                <div class="promises-grid">
+                    <div>
+                        <div class="promise-num">I</div>
+                        <h3 class="promise-title">Tu lugar en la sala</h3>
+                        <p class="promise-text">Elige zona, fila y asiento exacto en el mapa del recinto antes de confirmar tu reserva.</p>
+                    </div>
+                    <div>
+                        <div class="promise-num">II</div>
+                        <h3 class="promise-title">Cuentas claras desde el principio</h3>
+                        <p class="promise-text">Consulta subtotal, comisión por método de pago e IVA con total transparencia antes de pagar.</p>
+                    </div>
+                    <div>
+                        <div class="promise-num">III</div>
+                        <h3 class="promise-title">Un folio único en cada función</h3>
+                        <p class="promise-text">Recibe confirmación inmediata y conserva tus pases numerados en Mis Boletos.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </section>
 </main>
 
+<script src="/js/cartelera.js" defer></script>
 <%- include('partials/footer') %>

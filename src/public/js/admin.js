@@ -125,6 +125,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const tbody = document.getElementById('tbody-ocupacion');
         const { payload } = await apiFetch('/api/admin/reportes/eventos-ocupacion');
         const rows = payload.data ?? [];
+
+        const totalVendidos = rows.reduce((acc, r) => acc + Number(r.asientosVendidos || 0), 0);
+        const totalIngresos = rows.reduce((acc, r) => acc + Number(r.ingresosTotales || 0), 0);
+        const totalCreados = rows.reduce((acc, r) => acc + Number(r.asientosCreados || 0), 0);
+        const ocupacionProm = totalCreados > 0 ? (totalVendidos * 100) / totalCreados : 0;
+
+        const kpiEventos = document.getElementById('kpi-eventos');
+        const kpiVendidos = document.getElementById('kpi-vendidos');
+        const kpiOcupacion = document.getElementById('kpi-ocupacion');
+        const kpiIngresos = document.getElementById('kpi-ingresos');
+        if (kpiEventos) kpiEventos.textContent = String(rows.length);
+        if (kpiVendidos) kpiVendidos.textContent = String(totalVendidos);
+        if (kpiOcupacion) kpiOcupacion.textContent = `${ocupacionProm.toFixed(1)}%`;
+        if (kpiIngresos) kpiIngresos.textContent = formatMoney(totalIngresos);
+
         if (rows.length === 0) {
             setEmptyRow(tbody, 8, 'Sin eventos registrados.');
             return;
@@ -393,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const d = payload.data;
                 showAlert(
                     cancelAlert,
-                    `Reservacion ${folio} cancelada. Reembolso: ${formatMoney(d.montoReembolsado)} (motor: ${d.motor}).`,
+                    `Reservación ${folio} cancelada. Reembolso registrado por ${formatMoney(d.montoReembolsado)}.`,
                     'ok'
                 );
                 formCancel.reset();

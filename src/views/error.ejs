@@ -3,9 +3,9 @@
 
 <main class="main-content">
     <div class="container">
-        <div class="auth-wrapper card">
-            <span class="badge badge-err mb-1"><%= code %></span>
-            <h1 class="page-title mb-1">Error <%= statusCode %></h1>
+        <div class="card error-card">
+            <div class="error-code-num"><%= statusCode %></div>
+            <h1 class="section-title">No pudimos completar esta solicitud</h1>
             <p class="muted mb-2"><%= message %></p>
             <a class="btn btn-primary" href="/">Volver a la cartelera</a>
         </div>
