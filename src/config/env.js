@@ -1,8 +1,11 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
-import 'dotenv/config';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const projectRoot = path.resolve(__dirname, '../..');
 
 const booleanString = (fallback) =>
     z.preprocess(
@@ -89,7 +92,10 @@ function buildSslConfig(enabled, rejectUnauthorized, caPath) {
     if (!enabled) return undefined;
     const ssl = { rejectUnauthorized };
     if (caPath) {
-        ssl.ca = fs.readFileSync(path.resolve(process.cwd(), caPath), 'utf8');
+        const resolvedPath = path.isAbsolute(caPath)
+            ? caPath
+            : path.resolve(projectRoot, caPath);
+        ssl.ca = fs.readFileSync(resolvedPath, 'utf8');
     }
     return ssl;
 }

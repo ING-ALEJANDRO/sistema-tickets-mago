@@ -52,9 +52,6 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION operativa.sp_obtener_usuario_por_correo(VARCHAR)
-    TO rol_admin, rol_cliente;
-
 -- 2. Consulta segura de reservaciones propias (anti-IDOR)
 CREATE OR REPLACE FUNCTION operativa.sp_mis_reservaciones(
     p_id_usuario INT

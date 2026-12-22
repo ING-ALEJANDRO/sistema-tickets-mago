@@ -173,8 +173,12 @@
 
         window.addEventListener('focus', verificarSesionActiva);
 
-        verificarSesionActiva();
-        setInterval(verificarSesionActiva, 5000);
+       verificarSesionActiva();
+        setInterval(() => {
+            if (document.visibilityState === 'visible') {
+                verificarSesionActiva();
+            }
+        }, 30000);
     }
 
     document.addEventListener('DOMContentLoaded', () => {

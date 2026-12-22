@@ -1,6 +1,7 @@
 import { AppError } from '../utils/AppError.js';
 import { AUTH_COOKIE_NAME, getAuthCookieOptions, verifyAuthToken } from '../utils/jwt.js';
 import { obtenerSessionIdPorCorreo } from '../services/authService.js';
+import { ENGINE_STATE, getFailoverStatus } from '../config/failoverManager.js';
 
 function extractToken(req) {
     const cookieToken = req.cookies?.[AUTH_COOKIE_NAME];
@@ -38,6 +39,12 @@ async function isSessionValid(payload) {
     if (!payload.sid || !payload.correo) return false;
     const current = await obtenerSessionIdPorCorreo(payload.correo);
     if (!current || !current.activo) return false;
+
+    const { state } = getFailoverStatus();
+    if (state !== ENGINE_STATE.NORMAL) {
+        return true;
+    }
+
     return current.sessionId === payload.sid;
 }
 

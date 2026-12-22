@@ -29,6 +29,7 @@ CREATE TABLE operativa.usuarios (
     telefono        VARCHAR(20)  NULL,
     activo          BOOLEAN      NOT NULL DEFAULT TRUE,
     creado_en       TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    session_id      VARCHAR(64)   NULL,
     CONSTRAINT fk_usuarios_rol FOREIGN KEY (id_rol) REFERENCES operativa.roles_app(id)
         ON UPDATE CASCADE ON DELETE RESTRICT
 );
@@ -193,5 +194,3 @@ CREATE TABLE auditoria.historial_precios (
         ON UPDATE CASCADE ON DELETE RESTRICT
 );
 CREATE INDEX idx_hist_precio_zona_fecha ON auditoria.historial_precios(id_zona, fecha_cambio);
-
-ALTER TABLE operativa.usuarios ADD COLUMN session_id VARCHAR(64) NULL;

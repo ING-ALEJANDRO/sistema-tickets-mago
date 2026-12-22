@@ -218,16 +218,18 @@ export async function ejecutarCicloSincronizacion() {
     const pgToMysql = await sincronizarPostgresAMysql();
 
     let pendingPgAfter = 0;
-    try {
-        pendingPgAfter = await pgOutbox.contarPendientes(
-            getPgPool(DB_ROLES.ADMIN),
-            env.sync.maxIntentos
-        );
-    } catch (err) {
-        if (isPostgresConnectionError(err)) {
-            reportPostgresDown(err);
+    if (pgToMysql.processed > 0 || healthBefore.pendingPgToMysql > 0) {
+        try {
+            pendingPgAfter = await pgOutbox.contarPendientes(
+                getPgPool(DB_ROLES.ADMIN),
+                env.sync.maxIntentos
+            );
+        } catch (err) {
+            if (isPostgresConnectionError(err)) {
+                reportPostgresDown(err);
+            }
+            pendingPgAfter = 1;
         }
-        pendingPgAfter = 1;
     }
 
     const mysqlToPg =
@@ -235,7 +237,15 @@ export async function ejecutarCicloSincronizacion() {
             ? await sincronizarMysqlAPostgres()
             : emptyStats();
 
-    const statusAfter = await runHealthCheck();
+    const huboActividadOError =
+        pgToMysql.processed > 0 ||
+        pgToMysql.aborted ||
+        mysqlToPg.processed > 0 ||
+        mysqlToPg.aborted;
+
+    const statusAfter = huboActividadOError
+        ? await runHealthCheck()
+        : healthBefore;
 
     return {
         status: statusAfter,

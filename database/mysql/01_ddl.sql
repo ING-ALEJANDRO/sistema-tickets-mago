@@ -30,6 +30,7 @@ CREATE TABLE usuarios (
     telefono        VARCHAR(20)  NULL,
     activo          TINYINT(1)   NOT NULL DEFAULT 1,
     creado_en       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    session_id      VARCHAR(64)   NULL,
     INDEX idx_usuarios_rol (id_rol),
     CONSTRAINT fk_usuarios_rol FOREIGN KEY (id_rol) REFERENCES roles_app(id)
         ON UPDATE CASCADE ON DELETE RESTRICT
@@ -184,4 +185,3 @@ CREATE TABLE pendientes_sync_pg (
     INDEX idx_sync_pg_estado_id (estado, id)
 ) ENGINE=InnoDB;
 
-ALTER TABLE usuarios ADD COLUMN session_id VARCHAR(64) NULL AFTER activo;
