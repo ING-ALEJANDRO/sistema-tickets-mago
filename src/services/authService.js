@@ -7,6 +7,7 @@ import { signAuthToken } from '../utils/jwt.js';
 import * as mysqlAuth from '../repositories/mysql/authRepository.js';
 import * as pgAuth from '../repositories/postgres/authRepository.js';
 import * as mysqlCatalogo from '../repositories/mysql/catalogoRepository.js';
+import dns from 'node:dns/promises';
 import {
     runMysqlOnlyWrite,
     runReadWithFallback
@@ -58,6 +59,7 @@ export async function login({ correo, password }) {
 }
 
 export async function register({ nombreCompleto, correo, password, telefono }) {
+    const correoNormalizado = await assertCorreoConDominioReal(correo);
     const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
 
     const { data: result, engine } = await runMysqlOnlyWrite({
@@ -66,7 +68,7 @@ export async function register({ nombreCompleto, correo, password, telefono }) {
         mysqlFn: (pool) =>
             mysqlAuth.registrarCliente(pool, {
                 nombreCompleto,
-                correo,
+                correo: correoNormalizado,
                 passwordHash,
                 telefono: telefono ?? null
             })
@@ -88,7 +90,7 @@ export async function register({ nombreCompleto, correo, password, telefono }) {
         idRol: null,
         rol: DB_ROLES.CLIENTE,
         nombreCompleto,
-        correo,
+        correo: correoNormalizado,
         telefono: telefono ?? null,
         activo: true,
         creadoEn: new Date().toISOString()
@@ -137,4 +139,25 @@ export async function actualizarEstadoUsuario(idUsuario, activo) {
         actionLabel: 'la actualizacion de estado de usuario',
         mysqlFn: (pool) => mysqlCatalogo.actualizarEstadoUsuario(pool, idUsuario, activo)
     });
+}
+async function assertCorreoConDominioReal(correo) {
+    const emailNorm = String(correo ?? '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(emailNorm)) {
+        throw AppError.badRequest('El formato del correo electrónico no es válido.');
+    }
+
+    const dominio = emailNorm.split('@')[1];
+    try {
+        const records = await dns.resolveMx(dominio);
+        if (!Array.isArray(records) || records.length === 0) {
+            throw AppError.badRequest('El dominio del correo no puede recibir mensajes.');
+        }
+    } catch (err) {
+        if (err instanceof AppError) throw err;
+        if (err.code === 'ENOTFOUND' || err.code === 'ENODATA' || err.code === 'ENAMETOOLONG') {
+            throw AppError.badRequest('El dominio del correo electrónico no existe.');
+        }
+        // Si es un fallo temporal de red/DNS, permite continuar
+    }
+    return emailNorm;
 }

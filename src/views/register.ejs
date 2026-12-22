@@ -36,9 +36,14 @@
                     <input id="reg-telefono" name="telefono" type="tel" class="input" maxlength="20" placeholder="10 dígitos">
                 </div>
                 <div class="field">
-                    <label for="reg-password">Contraseña (mín. 6 caracteres)</label>
-                    <input id="reg-password" name="password" type="password" class="input" minlength="6" maxlength="72" required autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+                    <label for="reg-password">Contraseña (mín. 8 caracteres, letra y número)</label>
+                    <input id="reg-password" name="password" type="password" class="input" minlength="8" maxlength="72" required autocomplete="new-password" placeholder="Mínimo 8 caracteres">
                 </div>
+                <div class="field">
+                    <label for="reg-password-confirm">Confirmar contraseña</label>
+                    <input id="reg-password-confirm" name="confirmPassword" type="password" class="input" minlength="8" maxlength="72" required autocomplete="new-password" placeholder="Repite tu contraseña">
+                </div>
+
                 <button type="submit" class="btn btn-primary btn-block btn-lg mt-1">Registrarme</button>
             </form>
 
