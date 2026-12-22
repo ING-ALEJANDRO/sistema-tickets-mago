@@ -10,8 +10,14 @@
         const m = months[Number(p[1]) - 1] || p[1];
         return `${Number(p[2])} ${m} ${p[0]}`;
     };
-    const imgFor = (categoria = '') => {
-        const c = String(categoria).toLowerCase();
+    const imgFor = (ev) => {
+        if (ev && ev.imagen) {
+            if (ev.imagen.startsWith('uploads/')) {
+                return `/${ev.imagen}`;
+            }
+            return `/images/${encodeURIComponent(ev.imagen)}`;
+        }
+        const c = String(ev?.categoria || '').toLowerCase();
         if (c.includes('conferencia') || c.includes('charla') || c.includes('ciber')) return '/images/conferencia.jpg';
         if (c.includes('teatro') || c.includes('obra') || c.includes('drama')) return '/images/teatro.jpg';
         return '/images/concierto.jpg';
@@ -38,7 +44,7 @@
                             <div class="hero-media">
                                 <img
                                     class="hero-img"
-                                    src="<%= imgFor(ev.categoria) %>"
+                                    src="<%= imgFor(ev) %>"
                                     alt="<%= ev.titulo %>"
                                     referrerpolicy="no-referrer"
                                 >
@@ -154,7 +160,7 @@
                         <article class="event-card" data-category="<%= String(ev.categoria || '').toLowerCase() %>">
                             <a class="event-card-media" href="/eventos/<%= ev.id %>">
                                 <img
-                                    src="<%= imgFor(ev.categoria) %>"
+                                    src="<%= imgFor(ev) %>"
                                     alt="<%= ev.titulo %>"
                                     referrerpolicy="no-referrer"
                                 >

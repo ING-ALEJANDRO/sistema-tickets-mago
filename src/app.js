@@ -8,6 +8,7 @@ import { getFailoverStatus } from './config/failoverManager.js';
 import { attachUserIfPresent } from './middlewares/auth.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import routes from './routes/index.js';
+import { UPLOADS_DIR, ensureUploadsDir } from './utils/uploads.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -42,6 +43,8 @@ app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
+ensureUploadsDir();
+app.use('/uploads', express.static(UPLOADS_DIR));
 
 app.use(attachUserIfPresent);
 app.use((req, res, next) => {

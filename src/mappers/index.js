@@ -57,6 +57,7 @@ export function mapEventoResumen(row) {
         fechaEvento: toDateOnly(row.fecha_evento),
         horaInicio: String(row.hora_inicio).slice(0, 8),
         estado: row.estado,
+        imagen: row.imagen ?? null,
         totalZonas: Number(row.total_zonas ?? 0),
         asientosDisponibles: Number(row.asientos_disponibles ?? 0),
         creadoEn: toIsoUtc(row.creado_en)

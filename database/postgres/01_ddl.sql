@@ -56,6 +56,7 @@ CREATE TABLE operativa.eventos (
     hora_inicio  TIME         NOT NULL,
     estado       VARCHAR(20)  NOT NULL DEFAULT 'PROGRAMADO',
     creado_en    TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    imagen VARCHAR(255) NULL,
     CONSTRAINT chk_eventos_estado CHECK (estado IN ('PROGRAMADO', 'ACTIVO', 'CANCELADO', 'FINALIZADO')),
     CONSTRAINT fk_eventos_recinto FOREIGN KEY (id_recinto) REFERENCES operativa.recintos(id)
         ON UPDATE CASCADE ON DELETE RESTRICT

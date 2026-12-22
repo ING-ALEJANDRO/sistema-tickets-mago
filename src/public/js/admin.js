@@ -22,7 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const state = {
         recintos: [],
-        eventos: []
+        eventos: [],
+        imagenes: []
     };
 
     function activateTab(tabName) {
@@ -74,12 +75,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function loadCatalogosBase() {
-        const [recRes, evRes] = await Promise.all([
+        const [recRes, evRes, imgRes] = await Promise.all([
             apiFetch('/api/recintos'),
-            apiFetch('/api/eventos?todos=true')
+            apiFetch('/api/eventos?todos=true'),
+            apiFetch('/api/admin/imagenes-eventos')
         ]);
         state.recintos = recRes.payload.data ?? [];
         state.eventos = evRes.payload.data ?? [];
+        state.imagenes = imgRes.payload.data ?? [];
 
         populateSelect(document.getElementById('rep-filtro-evento'), state.eventos, {
             valueKey: 'id',
@@ -108,6 +111,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 labelFn: (e) => `Editar #${e.id} — ${e.titulo}`,
                 placeholder: 'Nuevo evento'
             });
+            populateSelect(
+                document.getElementById('evento-imagen'),
+                state.imagenes.map((n) => ({ id: n, label: n })),
+                {
+                    valueKey: 'id',
+                    labelFn: (i) => i.label,
+                    placeholder: 'Usar imagen por categoría (predeterminada)'
+                }
+            );
             populateSelect(document.getElementById('zona-id-evento'), state.eventos, {
                 valueKey: 'id',
                 labelFn: (e) => `#${e.id} ${e.titulo} (${e.estado})`,
@@ -382,6 +394,42 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    function buildReporteExportQuery(formato) {
+        const params = new URLSearchParams({ formato });
+        const idEvento = document.getElementById('rep-filtro-evento')?.value;
+        const estado = document.getElementById('rep-filtro-estado')?.value;
+        const fechaDesde = document.getElementById('rep-filtro-desde')?.value;
+        const fechaHasta = document.getElementById('rep-filtro-hasta')?.value;
+        if (idEvento) params.set('idEvento', idEvento);
+        if (estado) params.set('estado', estado);
+        if (fechaDesde) params.set('fechaDesde', fechaDesde);
+        if (fechaHasta) params.set('fechaHasta', fechaHasta);
+        return params.toString();
+    }
+
+    function buildAuditoriaExportQuery(formato) {
+        const params = new URLSearchParams({ formato });
+        const idEvento = document.getElementById('aud-filtro-evento')?.value;
+        if (idEvento) params.set('idEvento', idEvento);
+        return params.toString();
+    }
+
+    document.getElementById('btn-export-rep-xlsx')?.addEventListener('click', () => {
+        window.location.href = `/api/admin/reportes/exportar?${buildReporteExportQuery('xlsx')}`;
+    });
+
+    document.getElementById('btn-export-rep-pdf')?.addEventListener('click', () => {
+        window.location.href = `/api/admin/reportes/exportar?${buildReporteExportQuery('pdf')}`;
+    });
+
+    document.getElementById('btn-export-aud-xlsx')?.addEventListener('click', () => {
+        window.location.href = `/api/admin/auditoria/precios/exportar?${buildAuditoriaExportQuery('xlsx')}`;
+    });
+
+    document.getElementById('btn-export-aud-pdf')?.addEventListener('click', () => {
+        window.location.href = `/api/admin/auditoria/precios/exportar?${buildAuditoriaExportQuery('pdf')}`;
+    });
+
     document.getElementById('btn-refresh-sync')?.addEventListener('click', async () => {
         clearAlert(globalAlert);
         try {
@@ -477,6 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
             formEvento.fechaEvento.value = found.fechaEvento;
             formEvento.horaInicio.value = found.horaInicio.slice(0, 5);
             formEvento.estado.value = found.estado;
+            formEvento.imagen.value = found.imagen || '';
         });
 
         formEvento?.addEventListener('submit', async (e) => {
@@ -490,20 +539,67 @@ document.addEventListener('DOMContentLoaded', () => {
                 categoria: formEvento.categoria.value.trim(),
                 fechaEvento: formEvento.fechaEvento.value,
                 horaInicio: formEvento.horaInicio.value,
-                estado: formEvento.estado.value
+                estado: formEvento.estado.value,
+                imagen: formEvento.imagen.value || null
             };
-        try {
-    await apiFetch(idEdit ? `/api/admin/eventos/${idEdit}` : '/api/admin/eventos', {
-        method: idEdit ? 'PUT' : 'POST',
-        body
-    });
-    showAlert(eventoAlert, idEdit ? 'Evento actualizado.' : 'Evento creado.', 'ok');
-    formEvento.reset();
-    eventoSelect.value = '';
-    await loadCatalogosBase();
-} catch (err) {
-    showAlert(eventoAlert, err.message, err.status === 503 ? 'warn' : 'err');
-}
+            try {
+                await apiFetch(idEdit ? `/api/admin/eventos/${idEdit}` : '/api/admin/eventos', {
+                    method: idEdit ? 'PUT' : 'POST',
+                    body
+                });
+                showAlert(eventoAlert, idEdit ? 'Evento actualizado.' : 'Evento creado.', 'ok');
+                formEvento.reset();
+                eventoSelect.value = '';
+                await loadCatalogosBase();
+            } catch (err) {
+                showAlert(eventoAlert, err.message, err.status === 503 ? 'warn' : 'err');
+            }
+        });
+
+        const btnUploadImagen = document.getElementById('btn-upload-imagen');
+        const inputImagenFile = document.getElementById('evento-imagen-file');
+        const selectImagen = document.getElementById('evento-imagen');
+
+        btnUploadImagen?.addEventListener('click', () => {
+            inputImagenFile?.click();
+        });
+
+        inputImagenFile?.addEventListener('change', async () => {
+            const file = inputImagenFile.files?.[0];
+            if (!file) return;
+            clearAlert(eventoAlert);
+
+            const formData = new FormData();
+            formData.append('imagen', file);
+
+            btnUploadImagen.disabled = true;
+            try {
+                const resp = await fetch('/api/admin/imagenes-eventos', {
+                    method: 'POST',
+                    body: formData
+                });
+                const payload = await resp.json().catch(() => ({}));
+                if (!resp.ok) {
+                    throw new Error(payload.error?.message || payload.message || 'No se pudo subir la imagen.');
+                }
+
+                const { imagen } = payload.data;
+                if (!state.imagenes.includes(imagen)) {
+                    state.imagenes.push(imagen);
+                }
+                const opt = document.createElement('option');
+                opt.value = imagen;
+                opt.textContent = imagen;
+                selectImagen.appendChild(opt);
+                selectImagen.value = imagen;
+
+                showAlert(eventoAlert, 'Imagen subida. Guarda el evento para aplicarla.', 'ok');
+            } catch (err) {
+                showAlert(eventoAlert, err.message, 'err');
+            } finally {
+                btnUploadImagen.disabled = false;
+                inputImagenFile.value = '';
+            }
         });
 
         // Crear zona con asientos

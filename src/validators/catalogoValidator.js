@@ -22,7 +22,15 @@ export const eventoSchema = z.object({
     categoria: z.string().trim().min(2).max(50),
     fechaEvento: dateOnlySchema,
     horaInicio: timeSchema,
-    estado: z.enum(EVENTO_ESTADOS).default('PROGRAMADO')
+    estado: z.enum(EVENTO_ESTADOS).default('PROGRAMADO'),
+    imagen: z
+        .string()
+        .trim()
+        .max(255)
+        .regex(/^(uploads\/)?[a-zA-Z0-9._-]+\.(jpe?g|png|webp)$/i, 'Nombre de imagen no válido')
+        .nullable()
+        .optional()
+        .transform((v) => (v && v.length > 0 ? v : null))
 });
 
 export const crearZonaSchema = z.object({
@@ -71,3 +79,5 @@ export const filtrosColaSyncQuerySchema = z.object({
     estado: z.enum(['PENDIENTE', 'SINCRONIZADO', 'ERROR', 'CONFLICTO']).optional(),
     limit: z.coerce.number().int().min(1).max(200).default(50)
 });
+
+

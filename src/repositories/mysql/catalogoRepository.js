@@ -60,6 +60,7 @@ export async function listarEventos(pool, { soloActivos = true } = {}) {
             e.fecha_evento,
             e.hora_inicio,
             e.estado,
+            e.imagen,
             e.creado_en,
             COUNT(z.id) AS total_zonas,
             COALESCE(SUM(z.asientos_disponibles), 0) AS asientos_disponibles
@@ -70,7 +71,7 @@ export async function listarEventos(pool, { soloActivos = true } = {}) {
         GROUP BY
             e.id, e.id_recinto, r.nombre, r.ciudad, r.capacidad_total,
             e.titulo, e.descripcion, e.categoria, e.fecha_evento,
-            e.hora_inicio, e.estado, e.creado_en
+            e.hora_inicio, e.estado, e.imagen, e.creado_en
         ORDER BY e.fecha_evento ASC, e.hora_inicio ASC, e.id ASC
     `);
     return rows.map(mapEventoResumen);
@@ -91,6 +92,7 @@ export async function obtenerEventoDetalle(pool, idEvento) {
             e.fecha_evento,
             e.hora_inicio,
             e.estado,
+            e.imagen,
             e.creado_en
         FROM eventos e
         JOIN recintos r ON r.id = e.id_recinto
@@ -193,8 +195,8 @@ export async function crearEvento(pool, data) {
     return withReadCommittedTx(pool, async (conn) => {
         const [result] = await conn.query(
             `
-            INSERT INTO eventos (id_recinto, titulo, descripcion, categoria, fecha_evento, hora_inicio, estado)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO eventos (id_recinto, titulo, descripcion, categoria, fecha_evento, hora_inicio, estado, imagen)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             `,
             [
                 data.idRecinto,
@@ -203,7 +205,8 @@ export async function crearEvento(pool, data) {
                 data.categoria,
                 data.fechaEvento,
                 data.horaInicio,
-                data.estado
+                data.estado,
+                data.imagen ?? null
             ]
         );
         const id = Number(result.insertId);
@@ -215,7 +218,8 @@ export async function crearEvento(pool, data) {
             categoria: data.categoria,
             fecha_evento: data.fechaEvento,
             hora_inicio: data.horaInicio,
-            estado: data.estado
+            estado: data.estado,
+            imagen: data.imagen ?? null
         };
 
         const [syncRes] = await conn.query(
@@ -238,7 +242,7 @@ export async function actualizarEvento(pool, id, data) {
             `
             UPDATE eventos
                SET id_recinto = ?, titulo = ?, descripcion = ?, categoria = ?,
-                   fecha_evento = ?, hora_inicio = ?, estado = ?
+                   fecha_evento = ?, hora_inicio = ?, estado = ?, imagen = ?
              WHERE id = ?
             `,
             [
@@ -249,6 +253,7 @@ export async function actualizarEvento(pool, id, data) {
                 data.fechaEvento,
                 data.horaInicio,
                 data.estado,
+                data.imagen ?? null,
                 id
             ]
         );
@@ -261,7 +266,8 @@ export async function actualizarEvento(pool, id, data) {
             categoria: data.categoria,
             fecha_evento: data.fechaEvento,
             hora_inicio: data.horaInicio,
-            estado: data.estado
+            estado: data.estado,
+            imagen: data.imagen ?? null
         };
 
         const [syncRes] = await conn.query(

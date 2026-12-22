@@ -110,6 +110,9 @@
                         <input id="rep-filtro-hasta" type="date" class="input">
                     </div>
                     <button type="submit" class="btn btn-dark">Filtrar</button>
+                    <button id="btn-export-rep-xlsx" type="button" class="btn btn-secondary">Excel</button>
+                    <button id="btn-export-rep-pdf" type="button" class="btn btn-secondary">PDF</button>
+                </form>
                 </form>
 
                 <div class="table-wrap">
@@ -142,6 +145,9 @@
                     <select id="aud-filtro-evento" class="select"></select>
                 </div>
                 <button id="btn-refresh-aud" type="button" class="btn btn-dark">Consultar</button>
+                <button id="btn-export-aud-xlsx" type="button" class="btn btn-secondary">Excel</button>
+                <button id="btn-export-aud-pdf" type="button" class="btn btn-secondary">PDF</button>
+            </div>
             </div>
             <div class="table-wrap">
                 <table class="table">
@@ -278,6 +284,27 @@
                             <div class="field">
                                 <label>Hora inicio</label>
                                 <input name="horaInicio" type="time" class="input" required>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="evento-imagen">Imagen de cartelera</label>
+                            <div style="display:flex; gap:0.5rem; align-items:center;">
+                                <select id="evento-imagen" name="imagen" class="select" style="flex:1;">
+                                    <option value="">Usar imagen por categoría (predeterminada)</option>
+                                </select>
+                                <button
+                                    type="button"
+                                    id="btn-upload-imagen"
+                                    class="btn btn-secondary"
+                                    title="Subir imagen desde el equipo"
+                                    aria-label="Subir imagen desde el equipo"
+                                >📁</button>
+                                <input
+                                    type="file"
+                                    id="evento-imagen-file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    hidden
+                                >
                             </div>
                         </div>
                         <button type="submit" class="btn btn-primary">Guardar evento</button>

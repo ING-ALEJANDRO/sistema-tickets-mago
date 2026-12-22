@@ -39,6 +39,7 @@ export async function listarEventos(pool, { soloActivos = true } = {}) {
             e.fecha_evento,
             e.hora_inicio,
             e.estado,
+            e.imagen,
             e.creado_en,
             COUNT(DISTINCT z.id) AS total_zonas,
             COUNT(a.id) FILTER (WHERE a.estado = 'DISPONIBLE') AS asientos_disponibles
@@ -50,7 +51,7 @@ export async function listarEventos(pool, { soloActivos = true } = {}) {
         GROUP BY
             e.id, e.id_recinto, r.nombre, r.ciudad, r.capacidad_total,
             e.titulo, e.descripcion, e.categoria, e.fecha_evento,
-            e.hora_inicio, e.estado, e.creado_en
+            e.hora_inicio, e.estado, e.imagen, e.creado_en
         ORDER BY e.fecha_evento ASC, e.hora_inicio ASC, e.id ASC
     `);
     return rows.map(mapEventoResumen);
@@ -71,6 +72,7 @@ export async function obtenerEventoDetalle(pool, idEvento) {
             e.fecha_evento,
             e.hora_inicio,
             e.estado,
+            e.imagen,
             e.creado_en
         FROM operativa.eventos e
         JOIN operativa.recintos r ON r.id = e.id_recinto

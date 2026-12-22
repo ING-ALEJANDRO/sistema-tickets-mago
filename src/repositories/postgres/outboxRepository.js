@@ -271,8 +271,8 @@ export async function aplicarCrearEvento(pool, payload) {
 
         await client.query(
             `
-            INSERT INTO operativa.eventos (id, id_recinto, titulo, descripcion, categoria, fecha_evento, hora_inicio, estado)
-            OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            INSERT INTO operativa.eventos (id, id_recinto, titulo, descripcion, categoria, fecha_evento, hora_inicio, estado, imagen)
+            OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
             `,
             [
                 payload.id,
@@ -282,7 +282,8 @@ export async function aplicarCrearEvento(pool, payload) {
                 payload.categoria,
                 payload.fecha_evento,
                 payload.hora_inicio,
-                payload.estado
+                payload.estado,
+                payload.imagen ?? null
             ]
         );
         await resyncSequence(client, 'operativa.eventos');
@@ -295,7 +296,7 @@ export async function aplicarActualizarEvento(pool, payload) {
         `
         UPDATE operativa.eventos
            SET id_recinto = $2, titulo = $3, descripcion = $4, categoria = $5,
-               fecha_evento = $6, hora_inicio = $7, estado = $8
+               fecha_evento = $6, hora_inicio = $7, estado = $8, imagen = $9
          WHERE id = $1
         `,
         [
@@ -306,7 +307,8 @@ export async function aplicarActualizarEvento(pool, payload) {
             payload.categoria,
             payload.fecha_evento,
             payload.hora_inicio,
-            payload.estado
+            payload.estado,
+            payload.imagen ?? null
         ]
     );
     if (res.rowCount === 0) {

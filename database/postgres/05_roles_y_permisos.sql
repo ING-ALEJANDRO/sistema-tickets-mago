@@ -45,7 +45,7 @@ GRANT SELECT, INSERT, UPDATE ON
     operativa.reembolsos
 TO rol_admin;
 GRANT SELECT, INSERT, UPDATE, DELETE ON operativa.pendientes_sync TO rol_admin;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA operativa TO rol_admin;
+GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA operativa TO rol_admin;
 GRANT SELECT ON auditoria.historial_precios TO rol_admin;
 
 GRANT SELECT ON
@@ -141,3 +141,4 @@ GRANT rol_auditor TO app_auditor;
 ALTER ROLE app_admin SET timezone = 'UTC';
 ALTER ROLE app_cliente SET timezone = 'UTC';
 ALTER ROLE app_auditor SET timezone = 'UTC';
+

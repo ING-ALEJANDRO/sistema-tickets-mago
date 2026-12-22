@@ -57,6 +57,7 @@ CREATE TABLE eventos (
     hora_inicio  TIME         NOT NULL,
     estado       ENUM('PROGRAMADO', 'ACTIVO', 'CANCELADO', 'FINALIZADO') NOT NULL DEFAULT 'PROGRAMADO',
     creado_en    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    imagen VARCHAR(255) NULL,
     INDEX idx_eventos_recinto (id_recinto),
     INDEX idx_eventos_estado_fecha (estado, fecha_evento),
     CONSTRAINT fk_eventos_recinto FOREIGN KEY (id_recinto) REFERENCES recintos(id)
