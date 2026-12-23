@@ -143,7 +143,7 @@ code,
     position: sticky;
     top: 0;
     z-index: 40;
-    background: rgba(17, 18, 20, 0.96);
+    background: rgba(16, 18, 20, 0.96);
     backdrop-filter: blur(10px);
     color: #f6f6f3;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
